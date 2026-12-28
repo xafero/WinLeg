@@ -98,7 +98,7 @@ namespace WinLeg
             {
                 using (client)
                 {
-                    client.Client.ReceiveTimeout = 10000;
+                    client.Client.ReceiveTimeout = 10 * 1000;
                     using (var stream = client.GetStream())
                     using (var reader = new StreamReader(stream, Encoding.UTF8))
                     using (var writer = new StreamWriter(stream, new UTF8Encoding(false)))
@@ -110,18 +110,17 @@ namespace WinLeg
                         var auth = Parse(authLine);
                         if (auth == null || auth.M != Method.auth)
                         {
-                            Send(writer,
-                                new Response
+                            Send(writer, new Response
                                 {
                                     I = auth != null ? auth.I : 0,
-                                    E = new Error { C = 401, M = "authentication required" }
+                                    E = new Error { C = 401, M = "Authentication required!" }
                                 });
                             return;
                         }
                         var authParams = auth.P != null ? auth.P.ToObject<AuthArg>() : null;
                         if (authParams == null || !TokensEqual(authParams.T, _token))
                         {
-                            Send(writer, new Response { I = auth.I, E = new Error { C = 401, M = "unauthorized" } });
+                            Send(writer, new Response { I = auth.I, E = new Error { C = 401, M = "Unauthorized!" } });
                             return;
                         }
                         Send(writer, new Response { I = auth.I, R = true });
@@ -133,7 +132,7 @@ namespace WinLeg
                             var request = Parse(line);
                             if (request == null)
                             {
-                                Send(writer, new Response { I = 0, E = new Error { C = 400, M = "invalid JSON" } });
+                                Send(writer, new Response { I = 0, E = new Error { C = 400, M = "Invalid JSON!" } });
                                 continue;
                             }
                             if (request.M == Method.quit) break;
@@ -185,7 +184,7 @@ namespace WinLeg
                         return new Response
                         {
                             I = request.I,
-                            E = new Error { C = 400, M = "unknown method: " + request.M }
+                            E = new Error { C = 400, M = "Unknown method: " + request.M }
                         };
                 }
             }
