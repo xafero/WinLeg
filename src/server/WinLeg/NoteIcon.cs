@@ -1,14 +1,9 @@
 ﻿using System;
-using System.ComponentModel;
-using System.Drawing;
-using System.Windows.Forms;
-using System;
-using System.Linq;
-using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using WinLeg.Lib;
 
+// ReSharper disable InconsistentNaming
 // ReSharper disable ArrangeObjectCreationWhenTypeEvident
 // ReSharper disable RedundantExplicitArrayCreation
 // ReSharper disable LocalizableElement
