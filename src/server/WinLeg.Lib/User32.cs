@@ -1,7 +1,6 @@
 ﻿namespace WinLeg.Lib
 {
-    public class Class1
+    public static class User32
     {
-
     }
 }

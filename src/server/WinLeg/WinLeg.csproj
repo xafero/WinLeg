@@ -7,4 +7,14 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <RootNamespace>WinLeg</RootNamespace>
+    <AssemblyName>WinLeg</AssemblyName>
+    <PlatformTarget>x86</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="app.config" />
+  </ItemGroup>
+
 </Project>
