@@ -1,7 +1,22 @@
-
-
 {
-
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "description": "Control old Microsoft Windows systems!",
+  "name": "io.github.xafero/WinLegMCP",
+  "version": "0.1.0-beta",
+  "packages": [
+    {
+      "registryType": "nuget",
+      "identifier": "WinLegMCP",
+      "version": "0.1.0-beta",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [],
+      "environmentVariables": []
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/xafero/WinLegMCP",
+    "source": "github"
+  }
 }
-
-
