@@ -6,9 +6,4 @@ namespace WinLeg.Common.Requests
     {
         public Key K { get; set; }
     }
-
-    public sealed class KeysArg
-    {
-        public Key[] K { get; set; }
-    }
 }
