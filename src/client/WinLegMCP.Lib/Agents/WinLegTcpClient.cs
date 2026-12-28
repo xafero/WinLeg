@@ -87,6 +87,42 @@ namespace WinLegMCP.Agents
         public Task<bool> TypeText(string text, CancellationToken token = default)
             => CallAsync<bool>(Method.typeText, new TypeArg { T = text }, token);
 
+        public Task<List<MenuItem>> GetMenuBar(long hwnd, CancellationToken token = default)
+            => CallAsync<List<MenuItem>>(Method.getMenuBar, new HandleArg { H = hwnd }, token);
+
+        public Task<bool> ClickMenuItem(long hwnd, string item, CancellationToken token = default)
+            => CallAsync<bool>(Method.clickMenuItem, new MenuItemArg { H = hwnd, I = item }, token);
+
+        public Task<bool> ClickButton(long hwnd, CancellationToken token = default)
+            => CallAsync<bool>(Method.clickButton, new HandleArg { H = hwnd }, token);
+
+        public Task<List<WindowInfo>> ListChildWindows(long parent, bool descendants = false, 
+            string? textFilter = null, CancellationToken token = default)
+            => CallAsync<List<WindowInfo>>(Method.listChildWindows,
+                new ChildArg { H = parent, D = descendants, T = textFilter }, token);
+
+        public Task<bool> ActivateWindow(long hwnd, CancellationToken token = default)
+            => CallAsync<bool>(Method.activateWindow, new HandleArg { H = hwnd }, token);
+
+        public Task<List<ProcessInfo>> FindProcesses(string? name = null, int? pid = null, 
+            long? hwnd = null, int? age = null, CancellationToken token = default)
+            => CallAsync<List<ProcessInfo>>(Method.findProcesses, 
+                new ProcFilterArg { N = name, P = pid, H = hwnd, A = age }, token);
+
+        public Task<int> StartProcess(string path, CancellationToken token = default)
+            => CallAsync<int>(Method.startProcess, new PathArg { P = path }, token);
+
+        public Task<bool> KillProcess(int pid, CancellationToken token = default)
+            => CallAsync<bool>(Method.killProcess, new PidArg { P = pid }, token);
+
+        public Task<RunResult> RunProcess(string path, string[]? args = null, string? workingDir = null,
+            int? timeoutMs = null, int? maxLines = null, CancellationToken token = default)
+            => CallAsync<RunResult>(Method.runProcess, 
+                new RunArg { P = path, A = args, W = workingDir, T = timeoutMs, L = maxLines }, token);
+
+        public Task<RegKey> ReadRegistry(string path, CancellationToken token = default)
+            => CallAsync<RegKey>(Method.readRegistry, new PathArg { P = path }, token);
+
         public Task<bool> Update(string url, string? sha256 = null, CancellationToken token = default)
             => CallAsync<bool>(Method.update, new UpdateArg { U = url, S = sha256 }, token);
 

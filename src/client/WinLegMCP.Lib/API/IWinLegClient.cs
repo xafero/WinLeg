@@ -30,6 +30,19 @@ namespace WinLegMCP.API
         Task<bool> KeyPress(Key key, CancellationToken token = default);
         Task<bool> Hotkey(Key[] keys, CancellationToken token = default);
         Task<bool> TypeText(string text, CancellationToken token = default);
+        Task<List<MenuItem>> GetMenuBar(long hwnd, CancellationToken token = default);
+        Task<bool> ClickMenuItem(long hwnd, string item, CancellationToken token = default);
+        Task<bool> ClickButton(long hwnd, CancellationToken token = default);
+        Task<List<WindowInfo>> ListChildWindows(long parent, bool descendants = false, 
+            string? textFilter = null, CancellationToken token = default);
+        Task<bool> ActivateWindow(long hwnd, CancellationToken token = default);
+        Task<List<ProcessInfo>> FindProcesses(string? name = null, int? pid = null, 
+            long? hwnd = null, int? age = null, CancellationToken token = default);
+        Task<int> StartProcess(string path, CancellationToken token = default);
+        Task<bool> KillProcess(int pid, CancellationToken token = default);
+        Task<RunResult> RunProcess(string path, string[]? args = null, string? workingDir = null, 
+            int? timeoutMs = null, int? maxLines = null, CancellationToken token = default);
+        Task<RegKey> ReadRegistry(string path, CancellationToken token = default);
         Task<bool> Update(string url, string? sha256 = null, CancellationToken token = default);
     }
 }
