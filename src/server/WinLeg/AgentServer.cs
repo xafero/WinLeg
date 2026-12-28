@@ -111,10 +111,10 @@ namespace WinLeg
                         if (auth == null || auth.M != Method.auth)
                         {
                             Send(writer, new Response
-                                {
-                                    I = auth != null ? auth.I : 0,
-                                    E = new Error { C = 401, M = "Authentication required!" }
-                                });
+                            {
+                                I = auth != null ? auth.I : 0,
+                                E = new Error { C = 401, M = "Authentication required!" }
+                            });
                             return;
                         }
                         var authParams = auth.P != null ? auth.P.ToObject<AuthArg>() : null;
@@ -180,6 +180,35 @@ namespace WinLeg
                         return Ok(request, Desktops.ListWindows());
                     case Method.screenshot:
                         return Ok(request, Screenshots.Capture());
+                    case Method.mouseMove:
+                        var move = Mouse(request);
+                        return Ok(request, Mice.Move(move.X.Value, move.Y.Value));
+                    case Method.mouseLeftDown:
+                        Mice.LeftDown();
+                        return Ok(request, true);
+                    case Method.mouseLeftUp:
+                        Mice.LeftUp();
+                        return Ok(request, true);
+                    case Method.mouseLeftClick:
+                        var left = Mouse(request);
+                        Mice.LeftClick(left.X, left.Y);
+                        return Ok(request, true);
+                    case Method.mouseRightDown:
+                        Mice.RightDown();
+                        return Ok(request, true);
+                    case Method.mouseRightUp:
+                        Mice.RightUp();
+                        return Ok(request, true);
+                    case Method.mouseRightClick:
+                        var right = Mouse(request);
+                        Mice.RightClick(right.X, right.Y);
+                        return Ok(request, true);
+                    case Method.mouseWheel:
+                        var wheel = Mouse(request);
+                        Mice.Wheel(wheel.D.Value, wheel.X, wheel.Y);
+                        return Ok(request, true);
+                    case Method.mousePosition:
+                        return Ok(request, Mice.Position());
                     default:
                         return new Response
                         {
@@ -192,6 +221,16 @@ namespace WinLeg
             {
                 return new Response { I = request.I, E = new Error { C = 500, M = ex.Message } };
             }
+        }
+
+        private static MouseArg Mouse(Request request)
+        {
+            var arg = request.P != null ? request.P.ToObject<MouseArg>() : null;
+            if (arg == null)
+            {
+                throw new InvalidOperationException("Missing mouse parameters!");
+            }
+            return arg;
         }
 
         private static Response Ok(Request request, object result)
