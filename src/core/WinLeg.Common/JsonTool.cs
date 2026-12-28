@@ -11,7 +11,7 @@ namespace WinLeg.Common
             {
                 NullValueHandling = NullValueHandling.Ignore,
                 Converters = { new StringEnumConverter() },
-                Formatting = Formatting.Indented
+                Formatting = Formatting.None
             };
         }
 
