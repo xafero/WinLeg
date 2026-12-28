@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using WinLegMCP.Agents;
 using WinLegMCP.Tools;
 
 namespace WinLegMCP
@@ -10,6 +11,7 @@ namespace WinLegMCP
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Services.AddWinLegAgents(builder.Configuration);
             builder.Services
                 .AddMcpServer()
                 .WithHttpTransport(o => { o.Stateless = true; })

@@ -163,7 +163,7 @@ namespace WinLeg
 
         private static void Send(StreamWriter writer, Response response)
         {
-            writer.WriteLine(JsonTool.Write(response));
+            writer.Write(JsonTool.Write(response) + TextTool.NewLine);
         }
 
         private static Response Dispatch(Request request)

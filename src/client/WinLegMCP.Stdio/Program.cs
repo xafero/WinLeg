@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using WinLegMCP.Agents;
 using WinLegMCP.Tools;
 
 namespace WinLegMCP
@@ -14,6 +15,7 @@ namespace WinLegMCP
 
             builder.Logging.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace);
 
+            builder.Services.AddWinLegAgents(builder.Configuration);
             builder.Services
                 .AddMcpServer()
                 .WithStdioServerTransport()
