@@ -101,7 +101,6 @@ namespace WinLeg
                     {
                         writer.AutoFlush = true;
 
-                        // First message must be auth.
                         var authLine = reader.ReadLine();
                         if (authLine == null) return;
                         var auth = Parse(authLine);
