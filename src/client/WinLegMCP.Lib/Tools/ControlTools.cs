@@ -113,12 +113,12 @@ namespace WinLegMCP.Tools
             CancellationToken token = default
         ) => factory.Get(id).MouseWheel(delta, x, y, token);
 
-        [McpServerTool(Name = "get_mouse_position", UseStructuredContent = true)]
+        [McpServerTool(Name = "get_mouse_pos", UseStructuredContent = true)]
         [Description("Get the current mouse cursor position")]
-        public Task<MousePos> GetMousePosition(
+        public Task<MousePos> GetMousePos(
             [Description("The computer's ID")] string id,
             CancellationToken token = default
-        ) => factory.Get(id).GetMousePosition(token);
+        ) => factory.Get(id).GetMousePos(token);
 
         [McpServerTool(Name = "update")]
         [Description("Updates the computer tray application to the newest version")]

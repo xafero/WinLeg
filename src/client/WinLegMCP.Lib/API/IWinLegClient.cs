@@ -23,7 +23,7 @@ namespace WinLegMCP.API
         Task<bool> MouseRightUp(CancellationToken token = default);
         Task<bool> MouseRightClick(int? x = null, int? y = null, CancellationToken token = default);
         Task<bool> MouseWheel(int delta, int? x = null, int? y = null, CancellationToken token = default);
-        Task<MousePos> GetMousePosition(CancellationToken token = default);
+        Task<MousePos> GetMousePos(CancellationToken token = default);
         Task<bool> Update(string url, string? sha256 = null, CancellationToken token = default);
     }
 }
