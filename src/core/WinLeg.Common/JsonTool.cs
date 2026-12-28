@@ -15,6 +15,12 @@ namespace WinLeg.Common
             };
         }
 
+        public static T Read<T>(string json)
+        {
+            var config = GetConfig();
+            return JsonConvert.DeserializeObject<T>(json, config);
+        }
+
         public static string Write(object obj)
         {
             var config = GetConfig();
