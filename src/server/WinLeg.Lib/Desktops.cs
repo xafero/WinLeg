@@ -28,7 +28,7 @@ namespace WinLeg.Lib
                 };
                 if (GetWindowRect(hWnd, out var rect))
                 {
-                    info.R = rect;
+                    info.R = new RectI { B = rect.B, L = rect.L, R = rect.R, T = rect.T };
                 }
                 result.Add(info);
                 return true;

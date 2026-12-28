@@ -115,7 +115,7 @@ namespace WinLegMCP.Tools
 
         [McpServerTool(Name = "get_mouse_pos", UseStructuredContent = true)]
         [Description("Get the current mouse cursor position")]
-        public Task<Point> GetMousePos(
+        public Task<PointI> GetMousePos(
             [Description("The computer's ID")] string id,
             CancellationToken token = default
         ) => factory.Get(id).GetMousePos(token);
