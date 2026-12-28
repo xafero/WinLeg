@@ -11,3 +11,7 @@ rm -f dist/floppy.img
 mkfs.msdos -C dist/floppy.img 2880
 mcopy -o -i dist/floppy.img dist/winleg.7z ::/WINLEG.7Z
 
+cd dist
+python3 -m http.server
+cd ..
+
