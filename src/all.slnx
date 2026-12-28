@@ -4,6 +4,9 @@
     <Project Path="client/WinLegMCP.Lib/WinLegMCP.Lib.csproj" />
     <Project Path="client/WinLegMCP.Stdio/WinLegMCP.Stdio.csproj" />
   </Folder>
+  <Folder Name="/core/">
+    <Project Path="core/WinLeg.Common/WinLeg.Common.csproj" />
+  </Folder>
   <Folder Name="/server/">
     <Project Path="server/WinLeg.Lib/WinLeg.Lib.csproj" />
     <Project Path="server/WinLeg/WinLeg.csproj" />
