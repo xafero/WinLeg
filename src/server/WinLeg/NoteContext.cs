@@ -11,12 +11,12 @@ namespace WinLeg
 		public NoteContext()
 		{
 			_obj = new NoteIcon();
-			_obj.notifyIcon.Visible = true;
+			_obj.noteIcon.Visible = true;
 		}
 
 		protected override void Dispose(bool disposing)
 		{
-			_obj.notifyIcon.Dispose();
+			_obj.noteIcon.Dispose();
 			base.Dispose(disposing);
 		}
 	}
