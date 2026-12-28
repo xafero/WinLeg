@@ -18,14 +18,19 @@ namespace WinLeg.Lib
                 GetWindowText(hWnd, title, title.Capacity);
                 var cls = new StringBuilder(256);
                 GetClassName(hWnd, cls, cls.Capacity);
-                result.Add(new WindowInfo
+                var info = new WindowInfo
                 {
                     H = hWnd.ToInt64(),
                     T = title.ToString(),
                     C = cls.ToString(),
                     V = IsWindowVisible(hWnd),
                     F = hWnd == foreground
-                });
+                };
+                if (GetWindowRect(hWnd, out var rect))
+                {
+                    info.R = rect;
+                }
+                result.Add(info);
                 return true;
             }, IntPtr.Zero);
             return result;

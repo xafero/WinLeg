@@ -9,10 +9,10 @@ namespace WinLeg.Lib
         public static bool Move(int x, int y)
             => SetCursorPos(x, y);
 
-        public static MousePos Position()
+        public static Point Position()
         {
             GetCursorPos(out var point);
-            return new MousePos { X = point.X, Y = point.Y };
+            return point;
         }
 
         public static void LeftDown()

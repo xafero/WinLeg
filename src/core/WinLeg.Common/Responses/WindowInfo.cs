@@ -7,5 +7,6 @@ namespace WinLeg.Common.Responses
         public string C { get; set; }
         public bool V { get; set; }
         public bool F { get; set; }
+        public Rect R { get; set; }
     }
 }

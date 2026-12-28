@@ -69,8 +69,8 @@ namespace WinLegMCP.Agents
         public Task<bool> MouseWheel(int delta, int? x = null, int? y = null, CancellationToken token = default)
             => CallAsync<bool>(Method.mouseWheel, new MouseArg { X = x, Y = y, D = delta }, token);
 
-        public Task<MousePos> GetMousePos(CancellationToken token = default)
-            => CallAsync<MousePos>(Method.mousePosition, null, token);
+        public Task<Point> GetMousePos(CancellationToken token = default)
+            => CallAsync<Point>(Method.mousePosition, null, token);
 
         public Task<bool> Update(string url, string? sha256 = null, CancellationToken token = default)
             => CallAsync<bool>(Method.update, new UpdateArg { U = url, S = sha256 }, token);
