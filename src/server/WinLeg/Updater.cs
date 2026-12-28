@@ -96,6 +96,14 @@ namespace WinLeg
             File.Copy(modName, helper, true);
 
             var installDir = AppDomain.CurrentDomain.BaseDirectory;
+            foreach (var dll in new[] { "WinLeg.Lib.dll", "WinLeg.Common.dll", "Newtonsoft.Json.dll", "WinLeg.exe.config" })
+            {
+                var source = Path.Combine(installDir, dll);
+                if (File.Exists(source))
+                {
+                    File.Copy(source, Path.Combine(TempDir, dll), true);
+                }
+            }
             var psi = new ProcessStartInfo
             {
                 FileName = helper,
