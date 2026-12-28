@@ -161,6 +161,96 @@ namespace WinLegMCP.Tools
             CancellationToken token = default
         ) => factory.Get(id).TypeText(text, token);
 
+        [McpServerTool(Name = "get_menu_bar", UseStructuredContent = true)]
+        [Description("Get the menu bar of a window")]
+        public Task<List<MenuItem>> GetMenuBar(
+            [Description("The computer's ID")] string id,
+            [Description("The window handle")] long hwnd,
+            CancellationToken token = default
+        ) => factory.Get(id).GetMenuBar(hwnd, token);
+
+        [McpServerTool(Name = "click_menu_item")]
+        [Description("Click a menu item by id or menu position")]
+        public Task<bool> ClickMenuItem(
+            [Description("The computer's ID")] string id,
+            [Description("The window handle")] long hwnd,
+            [Description("Menu item id (or menu handle in hex followed by # and pos)")] string item,
+            CancellationToken token = default
+        ) => factory.Get(id).ClickMenuItem(hwnd, item, token);
+
+        [McpServerTool(Name = "click_button")]
+        [Description("Click a button by handle")]
+        public Task<bool> ClickButton(
+            [Description("The computer's ID")] string id,
+            [Description("The button handle")] long hwnd,
+            CancellationToken token = default
+        ) => factory.Get(id).ClickButton(hwnd, token);
+
+        [McpServerTool(Name = "list_child_windows", UseStructuredContent = true)]
+        [Description("List child windows of a parent window")]
+        public Task<List<WindowInfo>> ListChildWindows(
+            [Description("The computer's ID")] string id,
+            [Description("Parent window handle")] long parent,
+            [Description("Include all descendants")] bool descendants = false,
+            [Description("Optional text filter")] string? textFilter = null,
+            CancellationToken token = default
+        ) => factory.Get(id).ListChildWindows(parent, descendants, textFilter, token);
+
+        [McpServerTool(Name = "activate_window")]
+        [Description("Activate and focus a window")]
+        public Task<bool> ActivateWindow(
+            [Description("The computer's ID")] string id,
+            [Description("The window handle")] long hwnd,
+            CancellationToken token = default
+        ) => factory.Get(id).ActivateWindow(hwnd, token);
+
+        [McpServerTool(Name = "find_processes", UseStructuredContent = true)]
+        [Description("Find running processes")]
+        public Task<List<ProcessInfo>> FindProcesses(
+            [Description("The computer's ID")] string id,
+            [Description("Optional name filter, with * wildcard")] string? name = null,
+            [Description("Optional pid filter")] int? pid = null,
+            [Description("Optional window handle filter")] long? hwnd = null,
+            [Description("Optional max age in minutes")] int? age = null,
+            CancellationToken token = default
+        ) => factory.Get(id).FindProcesses(name, pid, hwnd, age, token);
+
+        [McpServerTool(Name = "start_process")]
+        [Description("Start a process by path")]
+        public Task<int> StartProcess(
+            [Description("The computer's ID")] string id,
+            [Description("Path of the file to run")] string path,
+            CancellationToken token = default
+        ) => factory.Get(id).StartProcess(path, token);
+
+        [McpServerTool(Name = "kill_process")]
+        [Description("Kill a process by pid")]
+        public Task<bool> KillProcess(
+            [Description("The computer's ID")] string id,
+            [Description("The process id")] int pid,
+            CancellationToken token = default
+        ) => factory.Get(id).KillProcess(pid, token);
+
+        [McpServerTool(Name = "run_process", UseStructuredContent = true)]
+        [Description("Run a process and capture its output")]
+        public Task<RunResult> RunProcess(
+            [Description("The computer's ID")] string id,
+            [Description("Path of the file to run")] string path,
+            [Description("Optional start arguments")] string[]? args = null,
+            [Description("Optional working directory")] string? workingDir = null,
+            [Description("Optional timeout in millisec")] int? timeoutMs = null,
+            [Description("Optional maximum lines")] int? maxLines = null,
+            CancellationToken token = default
+        ) => factory.Get(id).RunProcess(path, args, workingDir, timeoutMs, maxLines, token);
+
+        [McpServerTool(Name = "read_registry", UseStructuredContent = true)]
+        [Description("Read a registry key and its subkeys")]
+        public Task<RegKey> ReadRegistry(
+            [Description("The computer's ID")] string id,
+            [Description("The registry path")] string path,
+            CancellationToken token = default
+        ) => factory.Get(id).ReadRegistry(path, token);
+
         [McpServerTool(Name = "update")]
         [Description("Updates the computer tray application to the newest version")]
         public Task<bool> Update(

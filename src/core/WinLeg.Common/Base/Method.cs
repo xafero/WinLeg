@@ -26,6 +26,16 @@ namespace WinLeg.Common.Base
         keyPress,
         hotkey,
         typeText,
+        getMenuBar,
+        clickMenuItem,
+        clickButton,
+        listChildWindows,
+        activateWindow,
+        findProcesses,
+        startProcess,
+        killProcess,
+        runProcess,
+        readRegistry,
         update,
         quit
     }
