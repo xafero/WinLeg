@@ -82,7 +82,7 @@ namespace WinLegMCP.Agents
             => CallAsync<bool>(Method.keyPress, new KeyArg { K = key }, token);
 
         public Task<bool> Hotkey(Key[] keys, CancellationToken token = default)
-            => CallAsync<bool>(Method.hotkey, new HotkeyArg { K = keys }, token);
+            => CallAsync<bool>(Method.hotkey, new KeysArg { K = keys }, token);
 
         public Task<bool> TypeText(string text, CancellationToken token = default)
             => CallAsync<bool>(Method.typeText, new TypeArg { T = text }, token);

@@ -230,7 +230,7 @@ namespace WinLeg
                         Keys.Press(ParseKey(request));
                         return Ok(request, true);
                     case Method.hotkey:
-                        var hotkey = request.P != null ? request.P.ToObject<HotkeyArg>() : null;
+                        var hotkey = request.P != null ? request.P.ToObject<KeysArg>() : null;
                         if (hotkey == null || hotkey.K == null || hotkey.K.Length == 0)
                         {
                             throw new InvalidOperationException("Missing hotkey keys!");
