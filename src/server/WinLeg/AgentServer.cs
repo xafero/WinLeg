@@ -220,6 +220,31 @@ namespace WinLeg
                         return Ok(request, true);
                     case Method.mousePosition:
                         return Ok(request, Mice.Position());
+                    case Method.keyDown:
+                        Keys.Down(ParseKey(request));
+                        return Ok(request, true);
+                    case Method.keyUp:
+                        Keys.Up(ParseKey(request));
+                        return Ok(request, true);
+                    case Method.keyPress:
+                        Keys.Press(ParseKey(request));
+                        return Ok(request, true);
+                    case Method.hotkey:
+                        var hotkey = request.P != null ? request.P.ToObject<HotkeyArg>() : null;
+                        if (hotkey == null || hotkey.K == null || hotkey.K.Length == 0)
+                        {
+                            throw new InvalidOperationException("Missing hotkey keys!");
+                        }
+                        Keys.Hotkey(hotkey.K);
+                        return Ok(request, true);
+                    case Method.typeText:
+                        var type = request.P != null ? request.P.ToObject<TypeArg>() : null;
+                        if (type == null)
+                        {
+                            throw new InvalidOperationException("Missing text!");
+                        }
+                        Keys.TypeText(type.T);
+                        return Ok(request, true);
                     case Method.update:
                         var update = request.P != null ? request.P.ToObject<UpdateArg>() : null;
                         if (update == null)
@@ -250,6 +275,16 @@ namespace WinLeg
                 throw new InvalidOperationException("Missing mouse parameters!");
             }
             return arg;
+        }
+
+        private static Key ParseKey(Request request)
+        {
+            var arg = request.P != null ? request.P.ToObject<KeyArg>() : null;
+            if (arg == null || arg.K == Key.Unknown)
+            {
+                throw new InvalidOperationException("Missing key!");
+            }
+            return arg.K;
         }
 
         private static Response Ok(Request request, object result)
