@@ -10,6 +10,7 @@ using WinLeg.Common.Requests;
 using WinLeg.Common.Tools;
 using WinLeg.Lib;
 
+// ReSharper disable PossibleInvalidOperationException
 // ReSharper disable UnusedMember.Global
 // ReSharper disable MemberCanBePrivate.Global
 // ReSharper disable MoveVariableDeclarationInsideLoopCondition
@@ -136,7 +137,17 @@ namespace WinLeg
                                 continue;
                             }
                             if (request.M == Method.quit) break;
-                            Send(writer, Dispatch(request));
+                            var response = Dispatch(request);
+                            Send(writer, response);
+                            if (request.M == Method.update && response.E == null)
+                            {
+                                new Thread(() =>
+                                {
+                                    Thread.Sleep(500);
+                                    Environment.Exit(0);
+                                }).Start();
+                                break;
+                            }
                         }
                     }
                 }
