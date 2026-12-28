@@ -13,6 +13,12 @@ namespace WinLeg
         [STAThread]
         private static void Main(string[] args)
         {
+            if (args.Length > 0 && args[0] == "--update")
+            {
+                Updater.RunUpdateHelper(args);
+                return;
+            }
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 

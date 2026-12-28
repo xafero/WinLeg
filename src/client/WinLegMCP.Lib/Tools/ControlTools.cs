@@ -28,24 +28,105 @@ namespace WinLegMCP.Tools
         ) => factory.Get(id).Ping(token);
 
         [McpServerTool(Name = "get_system_info", UseStructuredContent = true)]
-        [Description("Get basic system info from a computer.")]
+        [Description("Get basic system info from a computer")]
         public Task<SystemInfo> GetSystemInfo(
             [Description("The computer's ID")] string id,
             CancellationToken token = default
         ) => factory.Get(id).GetSystemInfo(token);
 
         [McpServerTool(Name = "list_windows", UseStructuredContent = true)]
-        [Description("List the top-level windows on a computer.")]
+        [Description("List the top-level windows on a computer")]
         public Task<List<WindowInfo>> ListWindows(
             [Description("The computer's ID")] string id,
             CancellationToken token = default
         ) => factory.Get(id).ListWindows(token);
 
         [McpServerTool(Name = "take_screenshot")]
-        [Description("Take a screenshot of a computer.")]
+        [Description("Take a screenshot of a computer")]
         public async Task<ImageContentBlock> TakeScreenshotAsync(
             [Description("The computer's ID")] string id,
             CancellationToken token = default
         ) => (await factory.Get(id).TakeScreenshot(token)).B.ToPng();
+
+        [McpServerTool(Name = "move_mouse")]
+        [Description("Move the mouse cursor to the given absolute screen coordinates")]
+        public Task<bool> MoveMouse(
+            [Description("The computer's ID")] string id,
+            [Description("Absolute X coordinate")] int x,
+            [Description("Absolute Y coordinate")] int y,
+            CancellationToken token = default
+        ) => factory.Get(id).MoveMouse(x, y, token);
+
+        [McpServerTool(Name = "mouse_left_down")]
+        [Description("Press the left mouse button at the current cursor position")]
+        public Task<bool> MouseLeftDown(
+            [Description("The computer's ID")] string id,
+            CancellationToken token = default
+        ) => factory.Get(id).MouseLeftDown(token);
+
+        [McpServerTool(Name = "mouse_left_up")]
+        [Description("Release the left mouse button at the current cursor position")]
+        public Task<bool> MouseLeftUp(
+            [Description("The computer's ID")] string id,
+            CancellationToken token = default
+        ) => factory.Get(id).MouseLeftUp(token);
+
+        [McpServerTool(Name = "mouse_left_click")]
+        [Description("Left-click")]
+        public Task<bool> MouseLeftClick(
+            [Description("The computer's ID")] string id,
+            [Description("Optional absolute X coordinate")] int? x = null,
+            [Description("Optional absolute Y coordinate")] int? y = null,
+            CancellationToken token = default
+        ) => factory.Get(id).MouseLeftClick(x, y, token);
+
+        [McpServerTool(Name = "mouse_right_down")]
+        [Description("Press the right mouse button at the current cursor position")]
+        public Task<bool> MouseRightDown(
+            [Description("The computer's ID")] string id,
+            CancellationToken token = default
+        ) => factory.Get(id).MouseRightDown(token);
+
+        [McpServerTool(Name = "mouse_right_up")]
+        [Description("Release the right mouse button at the current cursor position")]
+        public Task<bool> MouseRightUp(
+            [Description("The computer's ID")] string id,
+            CancellationToken token = default
+        ) => factory.Get(id).MouseRightUp(token);
+
+        [McpServerTool(Name = "mouse_right_click")]
+        [Description("Right-click")]
+        public Task<bool> MouseRightClick(
+            [Description("The computer's ID")] string id,
+            [Description("Optional absolute X coordinate")] int? x = null,
+            [Description("Optional absolute Y coordinate")] int? y = null,
+            CancellationToken token = default
+        ) => factory.Get(id).MouseRightClick(x, y, token);
+
+        [McpServerTool(Name = "mouse_wheel")]
+        [Description("Scroll the mouse wheel (positive delta scrolls up, negative scrolls down)")]
+        public Task<bool> MouseWheel(
+            [Description("The computer's ID")] string id,
+            [Description("Wheel delta")] int delta,
+            [Description("Optional absolute X coordinate")] int? x = null,
+            [Description("Optional absolute Y coordinate")] int? y = null,
+            CancellationToken token = default
+        ) => factory.Get(id).MouseWheel(delta, x, y, token);
+
+        [McpServerTool(Name = "get_mouse_position", UseStructuredContent = true)]
+        [Description("Get the current mouse cursor position")]
+        public Task<MousePos> GetMousePosition(
+            [Description("The computer's ID")] string id,
+            CancellationToken token = default
+        ) => factory.Get(id).GetMousePosition(token);
+
+        [McpServerTool(Name = "update")]
+        [Description("Updates the computer tray application to the newest version")]
+        public Task<bool> Update(
+            [Description("The computer's ID")] string id,
+            [Description("URL of the update archive")] string url,
+            [Description("Optional expected SHA-256 hash")] string? sha256 = null,
+            CancellationToken token = default
+        ) => factory.Get(id).Update(url, sha256, token);
     }
 }

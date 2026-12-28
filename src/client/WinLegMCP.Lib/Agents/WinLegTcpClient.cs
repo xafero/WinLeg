@@ -45,6 +45,36 @@ namespace WinLegMCP.Agents
         public Task<Screenshot> TakeScreenshot(CancellationToken token = default)
             => CallAsync<Screenshot>(Method.screenshot, null, token);
 
+        public Task<bool> MoveMouse(int x, int y, CancellationToken token = default)
+            => CallAsync<bool>(Method.mouseMove, new MouseArg { X = x, Y = y }, token);
+
+        public Task<bool> MouseLeftDown(CancellationToken token = default)
+            => CallAsync<bool>(Method.mouseLeftDown, null, token);
+
+        public Task<bool> MouseLeftUp(CancellationToken token = default)
+            => CallAsync<bool>(Method.mouseLeftUp, null, token);
+
+        public Task<bool> MouseLeftClick(int? x = null, int? y = null, CancellationToken token = default)
+            => CallAsync<bool>(Method.mouseLeftClick, new MouseArg { X = x, Y = y }, token);
+
+        public Task<bool> MouseRightDown(CancellationToken token = default)
+            => CallAsync<bool>(Method.mouseRightDown, null, token);
+
+        public Task<bool> MouseRightUp(CancellationToken token = default)
+            => CallAsync<bool>(Method.mouseRightUp, null, token);
+
+        public Task<bool> MouseRightClick(int? x = null, int? y = null, CancellationToken token = default)
+            => CallAsync<bool>(Method.mouseRightClick, new MouseArg { X = x, Y = y }, token);
+
+        public Task<bool> MouseWheel(int delta, int? x = null, int? y = null, CancellationToken token = default)
+            => CallAsync<bool>(Method.mouseWheel, new MouseArg { X = x, Y = y, D = delta }, token);
+
+        public Task<MousePos> GetMousePosition(CancellationToken token = default)
+            => CallAsync<MousePos>(Method.mousePosition, null, token);
+
+        public Task<bool> Update(string url, string? sha256 = null, CancellationToken token = default)
+            => CallAsync<bool>(Method.update, new UpdateArg { U = url, S = sha256 }, token);
+
         private async Task<T> CallAsync<T>(Method method, object? parameters, CancellationToken token)
         {
             await _gate.WaitAsync(token);

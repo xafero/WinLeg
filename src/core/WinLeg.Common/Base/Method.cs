@@ -12,6 +12,16 @@ namespace WinLeg.Common.Base
         systemInfo,
         listWindows,
         screenshot,
+        mouseMove,
+        mouseLeftDown,
+        mouseLeftUp,
+        mouseLeftClick,
+        mouseRightDown,
+        mouseRightUp,
+        mouseRightClick,
+        mouseWheel,
+        mousePosition,
+        update,
         quit
     }
 }
