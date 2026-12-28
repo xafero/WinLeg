@@ -209,6 +209,14 @@ namespace WinLeg
                         return Ok(request, true);
                     case Method.mousePosition:
                         return Ok(request, Mice.Position());
+                    case Method.update:
+                        var update = request.P != null ? request.P.ToObject<UpdateArg>() : null;
+                        if (update == null)
+                        {
+                            throw new InvalidOperationException("Missing update parameters!");
+                        }
+                        Updater.StartUpdate(update.U, update.S);
+                        return Ok(request, true);
                     default:
                         return new Response
                         {
