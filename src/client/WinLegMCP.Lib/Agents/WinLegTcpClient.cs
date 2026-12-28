@@ -72,6 +72,21 @@ namespace WinLegMCP.Agents
         public Task<PointI> GetMousePos(CancellationToken token = default)
             => CallAsync<PointI>(Method.mousePosition, null, token);
 
+        public Task<bool> KeyDown(Key key, CancellationToken token = default)
+            => CallAsync<bool>(Method.keyDown, new KeyArg { K = key }, token);
+
+        public Task<bool> KeyUp(Key key, CancellationToken token = default)
+            => CallAsync<bool>(Method.keyUp, new KeyArg { K = key }, token);
+
+        public Task<bool> KeyPress(Key key, CancellationToken token = default)
+            => CallAsync<bool>(Method.keyPress, new KeyArg { K = key }, token);
+
+        public Task<bool> Hotkey(Key[] keys, CancellationToken token = default)
+            => CallAsync<bool>(Method.hotkey, new HotkeyArg { K = keys }, token);
+
+        public Task<bool> TypeText(string text, CancellationToken token = default)
+            => CallAsync<bool>(Method.typeText, new TypeArg { T = text }, token);
+
         public Task<bool> Update(string url, string? sha256 = null, CancellationToken token = default)
             => CallAsync<bool>(Method.update, new UpdateArg { U = url, S = sha256 }, token);
 

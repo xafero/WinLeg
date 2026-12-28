@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using WinLeg.Common.Base;
 using WinLeg.Common.Responses;
 
 // ReSharper disable UnusedMember.Global
@@ -24,6 +25,11 @@ namespace WinLegMCP.API
         Task<bool> MouseRightClick(int? x = null, int? y = null, CancellationToken token = default);
         Task<bool> MouseWheel(int delta, int? x = null, int? y = null, CancellationToken token = default);
         Task<PointI> GetMousePos(CancellationToken token = default);
+        Task<bool> KeyDown(Key key, CancellationToken token = default);
+        Task<bool> KeyUp(Key key, CancellationToken token = default);
+        Task<bool> KeyPress(Key key, CancellationToken token = default);
+        Task<bool> Hotkey(Key[] keys, CancellationToken token = default);
+        Task<bool> TypeText(string text, CancellationToken token = default);
         Task<bool> Update(string url, string? sha256 = null, CancellationToken token = default);
     }
 }

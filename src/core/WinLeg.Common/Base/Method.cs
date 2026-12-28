@@ -21,6 +21,11 @@ namespace WinLeg.Common.Base
         mouseRightClick,
         mouseWheel,
         mousePosition,
+        keyDown,
+        keyUp,
+        keyPress,
+        hotkey,
+        typeText,
         update,
         quit
     }
