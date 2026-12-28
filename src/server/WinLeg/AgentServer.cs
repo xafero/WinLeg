@@ -5,8 +5,16 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using WinLeg.Common;
+using WinLeg.Common.Base;
+using WinLeg.Common.Requests;
+using WinLeg.Common.Tools;
 using WinLeg.Lib;
 
+// ReSharper disable UnusedMember.Global
+// ReSharper disable MemberCanBePrivate.Global
+// ReSharper disable MoveVariableDeclarationInsideLoopCondition
+// ReSharper disable MergeConditionalExpression
+// ReSharper disable UseObjectOrCollectionInitializer
 // ReSharper disable LocalizableElement
 
 namespace WinLeg
@@ -25,10 +33,7 @@ namespace WinLeg
             _token = token;
         }
 
-        public bool IsRunning
-        {
-            get { return _running; }
-        }
+        public bool IsRunning => _running;
 
         public void Start()
         {
@@ -81,8 +86,7 @@ namespace WinLeg
                 {
                     break;
                 }
-
-                var t = new Thread(delegate() { HandleClient(client); });
+                var t = new Thread(() => HandleClient(client));
                 t.IsBackground = true;
                 t.Start();
             }
@@ -104,18 +108,23 @@ namespace WinLeg
                         var authLine = reader.ReadLine();
                         if (authLine == null) return;
                         var auth = Parse(authLine);
-                        if (auth == null || auth.Method != Methods.Auth)
+                        if (auth == null || auth.M != Method.auth)
                         {
-                            Send(writer, new Response { Id = auth != null ? auth.Id : 0, Error = new Error { Code = 401, Message = "authentication required" } });
+                            Send(writer,
+                                new Response
+                                {
+                                    I = auth != null ? auth.I : 0,
+                                    E = new Error { C = 401, M = "authentication required" }
+                                });
                             return;
                         }
-                        var authParams = auth.Params != null ? auth.Params.ToObject<AuthParams>() : null;
-                        if (authParams == null || !TokensEqual(authParams.Token, _token))
+                        var authParams = auth.P != null ? auth.P.ToObject<AuthArg>() : null;
+                        if (authParams == null || !TokensEqual(authParams.T, _token))
                         {
-                            Send(writer, new Response { Id = auth.Id, Error = new Error { Code = 401, Message = "unauthorized" } });
+                            Send(writer, new Response { I = auth.I, E = new Error { C = 401, M = "unauthorized" } });
                             return;
                         }
-                        Send(writer, new Response { Id = auth.Id, Result = true });
+                        Send(writer, new Response { I = auth.I, R = true });
                         client.Client.ReceiveTimeout = 0;
 
                         string line;
@@ -124,10 +133,10 @@ namespace WinLeg
                             var request = Parse(line);
                             if (request == null)
                             {
-                                Send(writer, new Response { Id = 0, Error = new Error { Code = 400, Message = "invalid JSON" } });
+                                Send(writer, new Response { I = 0, E = new Error { C = 400, M = "invalid JSON" } });
                                 continue;
                             }
-                            if (request.Method == Methods.Quit) break;
+                            if (request.M == Method.quit) break;
                             Send(writer, Dispatch(request));
                         }
                     }
@@ -162,38 +171,41 @@ namespace WinLeg
         {
             try
             {
-                switch (request.Method)
+                switch (request.M)
                 {
-                    case Methods.Ping:
-                        return Ok(request, "pong");
-                    case Methods.SystemInfo:
-                        return Ok(request, SystemInfo.Get());
-                    case Methods.ListWindows:
-                        return Ok(request, User32.ListWindows());
-                    case Methods.Screenshot:
-                        var p = request.Params != null ? request.Params.ToObject<ScreenshotParams>() : null;
-                        return Ok(request, Screenshot.Capture(p != null ? p.MaxWidth : null));
+                    case Method.ping:
+                        return Ok(request, Method.pong);
+                    case Method.systemInfo:
+                        return Ok(request, Systems.Get());
+                    case Method.listWindows:
+                        return Ok(request, Desktops.ListWindows());
+                    case Method.screenshot:
+                        return Ok(request, Screenshots.Capture());
                     default:
-                        return new Response { Id = request.Id, Error = new Error { Code = 400, Message = "unknown method: " + request.Method } };
+                        return new Response
+                        {
+                            I = request.I,
+                            E = new Error { C = 400, M = "unknown method: " + request.M }
+                        };
                 }
             }
             catch (Exception ex)
             {
-                return new Response { Id = request.Id, Error = new Error { Code = 500, Message = ex.Message } };
+                return new Response { I = request.I, E = new Error { C = 500, M = ex.Message } };
             }
         }
 
         private static Response Ok(Request request, object result)
         {
-            return new Response { Id = request.Id, Result = result };
+            return new Response { I = request.I, R = result };
         }
 
         private static bool TokensEqual(string supplied, string expected)
         {
             if (supplied == null || expected == null) return false;
             if (supplied.Length != expected.Length) return false;
-            int diff = 0;
-            for (int i = 0; i < supplied.Length; i++)
+            var diff = 0;
+            for (var i = 0; i < supplied.Length; i++)
             {
                 diff |= supplied[i] ^ expected[i];
             }

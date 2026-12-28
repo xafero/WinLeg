@@ -1,7 +1,7 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 
-namespace WinLeg.Common
+namespace WinLeg.Common.Tools
 {
     public static class JsonTool
     {

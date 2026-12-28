@@ -1,0 +1,17 @@
+// ReSharper disable InconsistentNaming
+
+namespace WinLeg.Common.Base
+{
+    public enum Method
+    {
+        Unknown = 0,
+
+        auth,
+        ping,
+        pong,
+        systemInfo,
+        listWindows,
+        screenshot,
+        quit
+    }
+}
