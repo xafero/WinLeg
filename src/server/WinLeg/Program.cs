@@ -2,6 +2,8 @@ using System;
 using System.Threading;
 using System.Windows.Forms;
 
+// ReSharper disable InlineOutVariableDeclaration
+// ReSharper disable ConvertToUsingDeclaration
 // ReSharper disable LocalizableElement
 
 namespace WinLeg
@@ -14,19 +16,18 @@ namespace WinLeg
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            const string name = "WinLeg";
-            using var mtx = new Mutex(true, name, out var isFirstInstance);
-            if (isFirstInstance)
+            bool isFirstInstance;
+            using (var mtx = new Mutex(true, "WinLeg", out isFirstInstance))
             {
-                var notificationIcon = new NoteIcon();
-                notificationIcon.notifyIcon.Visible = true;
-                Application.Run();
-                notificationIcon.notifyIcon.Dispose();
-            }
-            else
-            {
-                MessageBox.Show("This application is already running!",
-                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                if (isFirstInstance)
+                {
+                    Application.Run(new NoteContext());
+                }
+                else
+                {
+                    MessageBox.Show("Application is running already!", "Error",
+                        MessageBoxButtons.OK, MessageBoxIcon.Hand);
+                }
             }
         }
     }

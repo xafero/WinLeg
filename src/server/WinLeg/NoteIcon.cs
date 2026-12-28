@@ -1,8 +1,6 @@
 ﻿using System;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Drawing;
-using System.Threading;
 using System.Windows.Forms;
 
 // ReSharper disable LocalizableElement
@@ -11,7 +9,7 @@ namespace WinLeg
 {
 	public sealed class NoteIcon
 	{
-		private NotifyIcon notifyIcon;
+		internal NotifyIcon notifyIcon;
 		private ContextMenu notificationMenu;
 
 		public NoteIcon()
