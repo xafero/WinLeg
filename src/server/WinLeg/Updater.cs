@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
+using WinLeg.Lib;
+
 // ReSharper disable PossibleNullReferenceException
 
 // ReSharper disable LocalizableElement
@@ -34,16 +37,19 @@ namespace WinLeg
                     return;
                 }
 
-                var start = new ProcessStartInfo
+                var psi = new ProcessStartInfo
                 {
                     FileName = sevenZip,
-                    Arguments = "x -y -o\"" + installDir + "\" \"" + zip + "\"",
+                    Arguments = ProcTool.BuildArgs(new List<string>
+                    {
+                        "x", "-y", "-o" + installDir, zip
+                    }),
                     UseShellExecute = false,
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,
                     CreateNoWindow = true
                 };
-                using (var process = Process.Start(start))
+                using (var process = Process.Start(psi))
                 {
                     process?.WaitForExit();
                     Log("7z exited with code " + process?.ExitCode);
@@ -90,13 +96,20 @@ namespace WinLeg
             File.Copy(modName, helper, true);
 
             var installDir = AppDomain.CurrentDomain.BaseDirectory;
-            Process.Start(new ProcessStartInfo
+            var psi = new ProcessStartInfo
             {
                 FileName = helper,
-                Arguments = "--update " + Process.GetCurrentProcess().Id + " \"" + zip + "\" \"" + installDir +
-                            "\" \"" + Path.Combine(installDir, "WinLeg.exe") + "\"",
+                Arguments = ProcTool.BuildArgs(new List<string>
+                {
+                    "--update",
+                    Process.GetCurrentProcess().Id.ToString(),
+                    zip,
+                    installDir,
+                    Path.Combine(installDir, "WinLeg.exe")
+                }),
                 UseShellExecute = true
-            });
+            };
+            Process.Start(psi);
         }
 
         private static void Download(string url, string destination)
