@@ -104,9 +104,9 @@ namespace WinLegMCP.Agents
         public Task<bool> ActivateWindow(long hwnd, CancellationToken token = default)
             => CallAsync<bool>(Method.activateWindow, new HandleArg { H = hwnd }, token);
 
-        public Task<List<ProcessInfo>> FindProcesses(string? name = null, int? pid = null, 
+        public Task<List<ProcInfo>> FindProcesses(string? name = null, int? pid = null, 
             long? hwnd = null, int? age = null, CancellationToken token = default)
-            => CallAsync<List<ProcessInfo>>(Method.findProcesses, 
+            => CallAsync<List<ProcInfo>>(Method.findProcesses, 
                 new ProcFilterArg { N = name, P = pid, H = hwnd, A = age }, token);
 
         public Task<int> StartProcess(string path, CancellationToken token = default)

@@ -245,6 +245,57 @@ namespace WinLeg
                         }
                         Keys.TypeText(type.T);
                         return Ok(request, true);
+                    case Method.getMenuBar:
+                        return Ok(request, Menus.ListMenuBar(ToHandle(request)));
+                    case Method.clickMenuItem:
+                        var menuItem = request.P != null ? request.P.ToObject<MenuItemArg>() : null;
+                        if (menuItem == null || string.IsNullOrEmpty(menuItem.I))
+                        {
+                            throw new InvalidOperationException("Missing menu item!");
+                        }
+                        return Ok(request, Menus.ClickMenuItem(menuItem.H, menuItem.I));
+                    case Method.clickButton:
+                        return Ok(request, Desktops.ClickButton(ToHandle(request)));
+                    case Method.listChildWindows:
+                        var child = request.P != null ? request.P.ToObject<ChildArg>() : null;
+                        if (child == null)
+                        {
+                            throw new InvalidOperationException("Missing parent handle!");
+                        }
+                        return Ok(request, Desktops.ListChildWindows(child.H, child.D ?? false, child.T));
+                    case Method.activateWindow:
+                        return Ok(request, Desktops.Activate(ToHandle(request)));
+                    case Method.findProcesses:
+                        var filter = request.P != null ? request.P.ToObject<ProcFilterArg>() : null;
+                        return Ok(request, Procs.FindProcesses(filter?.N, filter?.P, filter?.H, filter?.A));
+                    case Method.startProcess:
+                        var start = request.P != null ? request.P.ToObject<PathArg>() : null;
+                        if (start == null)
+                        {
+                            throw new InvalidOperationException("Missing process path!");
+                        }
+                        return Ok(request, Procs.StartProcess(start.P));
+                    case Method.killProcess:
+                        var pidArg = request.P != null ? request.P.ToObject<PidArg>() : null;
+                        if (pidArg == null)
+                        {
+                            throw new InvalidOperationException("Missing pid!");
+                        }
+                        return Ok(request, Procs.KillProcess(pidArg.P));
+                    case Method.runProcess:
+                        var run = request.P != null ? request.P.ToObject<RunArg>() : null;
+                        if (run == null)
+                        {
+                            throw new InvalidOperationException("Missing process path!");
+                        }
+                        return Ok(request, Procs.RunProcess(run.P, run.A, run.W, run.T, run.L));
+                    case Method.readRegistry:
+                        var reg = request.P != null ? request.P.ToObject<PathArg>() : null;
+                        if (reg == null)
+                        {
+                            throw new InvalidOperationException("Missing registry path!");
+                        }
+                        return Ok(request, Regs.ReadRegistry(reg.P));
                     case Method.update:
                         var update = request.P != null ? request.P.ToObject<UpdateArg>() : null;
                         if (update == null)
@@ -285,6 +336,16 @@ namespace WinLeg
                 throw new InvalidOperationException("Missing key!");
             }
             return arg.K;
+        }
+
+        private static long ToHandle(Request request)
+        {
+            var arg = request.P != null ? request.P.ToObject<HandleArg>() : null;
+            if (arg == null || arg.H == 0)
+            {
+                throw new InvalidOperationException("Missing window handle!");
+            }
+            return arg.H;
         }
 
         private static Response Ok(Request request, object result)

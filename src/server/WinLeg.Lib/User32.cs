@@ -14,6 +14,91 @@ namespace WinLeg.Lib
         [DllImport("user32")]
         internal static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
 
+        [DllImport("user32")]
+        internal static extern bool EnumChildWindows(IntPtr hWndParent, EnumWindowsProc lpEnumFunc, IntPtr lParam);
+
+        [DllImport("user32")]
+        internal static extern IntPtr GetParent(IntPtr hWnd);
+
+        [DllImport("user32")]
+        internal static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+        [DllImport("user32")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool IsWindow(IntPtr hWnd);
+
+        [DllImport("user32")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool IsIconic(IntPtr hWnd);
+
+        [DllImport("user32")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool IsZoomed(IntPtr hWnd);
+
+        [DllImport("user32")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool IsWindowEnabled(IntPtr hWnd);
+
+        [DllImport("user32")]
+        internal static extern IntPtr GetMenu(IntPtr hWnd);
+
+        [DllImport("user32")]
+        internal static extern int GetMenuItemCount(IntPtr hMenu);
+
+        [DllImport("user32", CharSet = CharSet.Unicode)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool GetMenuItemInfo(IntPtr hMenu, uint uItem, bool fByPosition, ref MenuItemInfo lpmii);
+
+        [DllImport("user32")]
+        internal static extern IntPtr PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+
+        [DllImport("user32")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+        [DllImport("user32")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool BringWindowToTop(IntPtr hWnd);
+
+        [DllImport("user32")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        [DllImport("user32")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool SetActiveWindow(IntPtr hWnd);
+
+        [DllImport("user32")]
+        internal static extern IntPtr SetFocus(IntPtr hWnd);
+
+        [DllImport("user32")]
+        internal static extern IntPtr GetFocus();
+
+        [DllImport("user32")]
+        internal static extern IntPtr GetAncestor(IntPtr hWnd, uint gaFlags);
+
+        [DllImport("user32")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+
+        [DllImport("kernel32")]
+        internal static extern uint GetCurrentThreadId();
+
+        internal const uint MIIM_STATE = 0x00000001;
+        internal const uint MIIM_ID = 0x00000002;
+        internal const uint MIIM_SUBMENU = 0x00000004;
+        internal const uint MIIM_STRING = 0x00000040;
+        internal const uint MIIM_FTYPE = 0x00000080;
+        internal const uint MFT_SEPARATOR = 0x00000800;
+        internal const uint MFS_DISABLED = 0x00000003;
+        internal const uint MFS_CHECKED = 0x00000008;
+        internal const uint WM_COMMAND = 0x0111;
+        internal const uint WM_MENUCOMMAND = 0x0126;
+        internal const uint BM_CLICK = 0x00F5;
+        internal const uint GA_ROOT = 2;
+        internal const int SW_SHOW = 5;
+        internal const int SW_RESTORE = 9;
+
         [DllImport("user32", CharSet = CharSet.Auto)]
         internal static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
 

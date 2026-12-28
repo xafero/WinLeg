@@ -206,7 +206,7 @@ namespace WinLegMCP.Tools
 
         [McpServerTool(Name = "find_processes", UseStructuredContent = true)]
         [Description("Find running processes")]
-        public Task<List<ProcessInfo>> FindProcesses(
+        public Task<List<ProcInfo>> FindProcesses(
             [Description("The computer's ID")] string id,
             [Description("Optional name filter, with * wildcard")] string? name = null,
             [Description("Optional pid filter")] int? pid = null,

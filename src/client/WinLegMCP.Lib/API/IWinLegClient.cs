@@ -36,7 +36,7 @@ namespace WinLegMCP.API
         Task<List<WindowInfo>> ListChildWindows(long parent, bool descendants = false, 
             string? textFilter = null, CancellationToken token = default);
         Task<bool> ActivateWindow(long hwnd, CancellationToken token = default);
-        Task<List<ProcessInfo>> FindProcesses(string? name = null, int? pid = null, 
+        Task<List<ProcInfo>> FindProcesses(string? name = null, int? pid = null, 
             long? hwnd = null, int? age = null, CancellationToken token = default);
         Task<int> StartProcess(string path, CancellationToken token = default);
         Task<bool> KillProcess(int pid, CancellationToken token = default);
