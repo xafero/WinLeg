@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using WinLeg.Common.Base;
 using WinLeg.Common.Responses;
 using WinLegMCP.API;
 
@@ -119,6 +120,46 @@ namespace WinLegMCP.Tools
             [Description("The computer's ID")] string id,
             CancellationToken token = default
         ) => factory.Get(id).GetMousePos(token);
+
+        [McpServerTool(Name = "key_down")]
+        [Description("Press and hold a key")]
+        public Task<bool> KeyDown(
+            [Description("The computer's ID")] string id,
+            [Description("One key")] Key key,
+            CancellationToken token = default
+        ) => factory.Get(id).KeyDown(key, token);
+
+        [McpServerTool(Name = "key_up")]
+        [Description("Release a key previously held")]
+        public Task<bool> KeyUp(
+            [Description("The computer's ID")] string id,
+            [Description("One key")] Key key,
+            CancellationToken token = default
+        ) => factory.Get(id).KeyUp(key, token);
+
+        [McpServerTool(Name = "key_press")]
+        [Description("Press and release a key")]
+        public Task<bool> KeyPress(
+            [Description("The computer's ID")] string id,
+            [Description("One key")] Key key,
+            CancellationToken token = default
+        ) => factory.Get(id).KeyPress(key, token);
+
+        [McpServerTool(Name = "hotkey")]
+        [Description("Press a key combination (pressed in order and released in reverse)")]
+        public Task<bool> Hotkey(
+            [Description("The computer's ID")] string id,
+            [Description("Two or more keys")] Key[] keys,
+            CancellationToken token = default
+        ) => factory.Get(id).Hotkey(keys, token);
+
+        [McpServerTool(Name = "type_text")]
+        [Description("Type text into the focused window")]
+        public Task<bool> TypeText(
+            [Description("The computer's ID")] string id,
+            [Description("Text to type")] string text,
+            CancellationToken token = default
+        ) => factory.Get(id).TypeText(text, token);
 
         [McpServerTool(Name = "update")]
         [Description("Updates the computer tray application to the newest version")]
