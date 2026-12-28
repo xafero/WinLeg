@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MemForge.Lib\MemForge.Lib.n.csproj" />
+    <ProjectReference Include="..\WinLeg.Lib\WinLeg.Lib.csproj" />
   </ItemGroup>
 
 </Project>
