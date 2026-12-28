@@ -1,2 +1,7 @@
 <Solution>
+  <Folder Name="/client/">
+    <Project Path="client/WinLegMCP.Http/WinLegMCP.Http.csproj" />
+    <Project Path="client/WinLegMCP.Lib/WinLegMCP.Lib.csproj" />
+    <Project Path="client/WinLegMCP.Stdio/WinLegMCP.Stdio.csproj" />
+  </Folder>
 </Solution>
