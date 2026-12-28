@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16307A"/>
+      <stop offset="1" stop-color="#08173F"/>
+    </linearGradient>
+    <linearGradient id="tl" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5ED6FF"/>
+      <stop offset="1" stop-color="#1FA8E8"/>
+    </linearGradient>
+    <linearGradient id="tr" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2E9BE6"/>
+      <stop offset="1" stop-color="#0078D4"/>
+    </linearGradient>
+    <linearGradient id="bl" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1B8AD6"/>
+      <stop offset="1" stop-color="#005A9E"/>
+    </linearGradient>
+    <linearGradient id="br" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A6EBF"/>
+      <stop offset="1" stop-color="#003E73"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="0.45" stop-color="#BFEFFF" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#BFEFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="4" y="4" width="248" height="248" rx="56" fill="url(#bg)"/>
+  <rect x="4" y="4" width="248" height="248" rx="56" fill="none" stroke="#3D6BCC" stroke-opacity="0.55" stroke-width="3"/>
+
+  <polygon points="56,66 118,52 118,118 56,118" fill="url(#tl)"/>
+  <polygon points="130,52 200,66 200,118 130,118" fill="url(#tr)"/>
+  <polygon points="56,130 118,130 118,198 56,186" fill="url(#bl)"/>
+  <polygon points="130,130 200,130 200,186 130,198" fill="url(#br)"/>
+
+  <g fill="#EAF7FF" stroke="#0078D4" stroke-width="2">
+    <circle cx="124" cy="124" r="6"/>
+    <circle cx="132" cy="124" r="6"/>
+    <circle cx="124" cy="132" r="6"/>
+    <circle cx="132" cy="132" r="6"/>
+  </g>
+
+  <circle cx="128" cy="128" r="52" fill="url(#glow)"/>
+  <path d="M128 86 C133 111 144 122 170 128 C144 134 133 145 128 170 C123 145 112 134 86 128 C112 122 123 111 128 86 Z"
+        fill="#FFFFFF"/>
+  <circle cx="128" cy="128" r="10" fill="#0078D4"/>
+  <circle cx="128" cy="128" r="4.5" fill="#FFFFFF"/>
+</svg>
