@@ -72,7 +72,8 @@ namespace WinLeg.Lib
 
         private static string GetProcName(int pid)
         {
-            return Process.GetProcessById(pid).ProcessName;
+            using (var proc = Process.GetProcessById(pid))
+                return proc.ProcessName;
         }
 
         private static MemWatchResult ToMemWatch(int pid, string name, int durationMs, int intervalMs, int step,
@@ -165,7 +166,7 @@ namespace WinLeg.Lib
                 CapturedRegion oldRegion;
                 if (!previous.TryGetValue(pair.Key, out oldRegion))
                 {
-                    Add(ToMemChange(step, atMs, pair, sampleBytes));
+                    Add(ToMemAdded(step, atMs, pair, sampleBytes));
                     continue;
                 }
                 var metaChanged = oldRegion.Meta.S != pair.Value.Meta.S
@@ -181,14 +182,14 @@ namespace WinLeg.Lib
                     {
                         changed += range.C;
                     }
-                    Add(ToMemChange(metaChanged, step, atMs, pair, oldRegion, ranges, changed));
+                    Add(ToMemChanged(metaChanged, step, atMs, pair, oldRegion, ranges, changed));
                 }
             }
             foreach (var pair in previous)
             {
                 if (!current.ContainsKey(pair.Key))
                 {
-                    Add(ToMemChangeR(step, atMs, pair, sampleBytes));
+                    Add(ToMemRemoved(step, atMs, pair, sampleBytes));
                 }
             }
             return truncated;
@@ -204,7 +205,7 @@ namespace WinLeg.Lib
             }
         }
 
-        private static MemChange ToMemChangeR(int step, long atMs,
+        private static MemChange ToMemRemoved(int step, long atMs,
             KeyValuePair<ulong, CapturedRegion> pair, int sampleBytes)
         {
             return new MemChange
@@ -219,7 +220,7 @@ namespace WinLeg.Lib
             };
         }
 
-        private static MemChange ToMemChange(bool metaChanged, int step, long atMs,
+        private static MemChange ToMemChanged(bool metaChanged, int step, long atMs,
             KeyValuePair<ulong, CapturedRegion> pair, CapturedRegion oldRegion,
             MemChangeRange[] ranges, long changed)
         {
@@ -235,7 +236,7 @@ namespace WinLeg.Lib
             };
         }
 
-        private static MemChange ToMemChange(int step, long atMs, KeyValuePair<ulong, CapturedRegion> pair,
+        private static MemChange ToMemAdded(int step, long atMs, KeyValuePair<ulong, CapturedRegion> pair,
             int sampleBytes)
         {
             return new MemChange
