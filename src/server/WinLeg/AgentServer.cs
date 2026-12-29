@@ -352,6 +352,21 @@ namespace WinLeg
                             Clamp(watch.I, 100, 5000, 500),
                             Clamp(watch.C, 1, 5000, 200),
                             Clamp(watch.S, 0, 256, 32)));
+                    case Method.procMemRead:
+                        var memRead = request.P != null ? request.P.ToObject<MemReadArg>() : null;
+                        if (memRead == null || memRead.P <= 0)
+                        {
+                            throw new InvalidOperationException("Missing pid!");
+                        }
+                        return Ok(request, MemReader.Read(memRead.P, memRead.A,
+                            Clamp(memRead.S, 1, 65536, 256)));
+                    case Method.procMemRegions:
+                        var regions = request.P != null ? request.P.ToObject<PidArg>() : null;
+                        if (regions == null || regions.P <= 0)
+                        {
+                            throw new InvalidOperationException("Missing pid!");
+                        }
+                        return Ok(request, MemReader.Regions(regions.P));
                     case Method.update:
                         var update = request.P != null ? request.P.ToObject<UpdateArg>() : null;
                         if (update == null)

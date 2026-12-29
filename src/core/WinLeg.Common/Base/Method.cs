@@ -43,6 +43,8 @@ namespace WinLeg.Common.Base
         ftpStatus,
         update,
         watchMemory,
+        procMemRead,
+        procMemRegions,
         quit
     }
 }

@@ -304,6 +304,24 @@ namespace WinLegMCP.Tools
             CancellationToken token = default
         ) => factory.Get(id).WatchMemory(pid, durationMs, intervalMs, maxChanges, sampleBytes, token);
 
+        [McpServerTool(Name = "proc_mem_read", UseStructuredContent = true)]
+        [Description("Read bytes from a process's memory")]
+        public Task<MemReadResult> ProcMemRead(
+            [Description("The computer's ID")] string id,
+            [Description("The process id")] int pid,
+            [Description("Address to start from")] long address = 0,
+            [Description("Number of bytes to read")] int size = 256,
+            CancellationToken token = default
+        ) => factory.Get(id).ReadMemory(pid, address, size, token);
+
+        [McpServerTool(Name = "proc_mem_regions", UseStructuredContent = true)]
+        [Description("List a process's memory regions")]
+        public Task<List<MemRegion>> ProcMemRegions(
+            [Description("The computer's ID")] string id,
+            [Description("The process id")] int pid,
+            CancellationToken token = default
+        ) => factory.Get(id).ListMemRegions(pid, token);
+
         [McpServerTool(Name = "update")]
         [Description("Updates the computer tray application to the newest version")]
         public Task<bool> Update(
