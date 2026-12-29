@@ -19,6 +19,7 @@ namespace WinLegMCP
             builder.Services
                 .AddMcpServer()
                 .WithStdioServerTransport()
+                .AddErrorFilter()
                 .WithTools<ControlTools>();
 
             await builder.Build().RunAsync();

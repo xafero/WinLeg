@@ -15,6 +15,7 @@ namespace WinLegMCP
             builder.Services
                 .AddMcpServer()
                 .WithHttpTransport(o => { o.Stateless = true; })
+                .AddErrorFilter()
                 .WithTools<ControlTools>();
 
             builder.Services.AddCors(o =>

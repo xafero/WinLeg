@@ -1,8 +1,8 @@
-using System;
+using ModelContextProtocol;
 
 namespace WinLegMCP.Agents
 {
-    public sealed class WinLegAgentError : Exception
+    public sealed class WinLegAgentError : McpException
     {
         public WinLegAgentError(int code, string message) : base($"WinLeg agent error {code}: {message}")
         {
