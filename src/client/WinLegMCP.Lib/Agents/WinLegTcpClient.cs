@@ -149,9 +149,10 @@ namespace WinLegMCP.Agents
             => CallAsync<bool>(Method.update, new UpdateArg { U = url, S = sha256 }, token);
 
         public Task<MemWatchResult> WatchMemory(int pid, int durationMs, int intervalMs,
-            int maxChanges, int sampleBytes, CancellationToken token = default)
+            int maxChanges, int sampleBytes, MemType[]? types, CancellationToken token = default)
             => CallAsync<MemWatchResult>(Method.watchMemory,
-                new MemWatchArg { P = pid, D = durationMs, I = intervalMs, C = maxChanges, S = sampleBytes }, token);
+                new MemWatchArg { P = pid, D = durationMs, I = intervalMs, C = maxChanges,
+                    S = sampleBytes, T = types }, token);
 
         public Task<MemReadResult> ReadMemory(int pid, long address, int size, CancellationToken token = default)
             => CallAsync<MemReadResult>(Method.procMemRead, 

@@ -301,8 +301,9 @@ namespace WinLegMCP.Tools
             [Description("Poll interval in millisec")] int intervalMs = 500,
             [Description("Maximum changes to report")] int maxChanges = 200,
             [Description("Max bytes of data sampled")] int sampleBytes = 32,
+            [Description("Kind of regions to watch")] MemType[]? types = null,
             CancellationToken token = default
-        ) => factory.Get(id).WatchMemory(pid, durationMs, intervalMs, maxChanges, sampleBytes, token);
+        ) => factory.Get(id).WatchMemory(pid, durationMs, intervalMs, maxChanges, sampleBytes, types, token);
 
         [McpServerTool(Name = "proc_mem_read", UseStructuredContent = true)]
         [Description("Read bytes from a process's memory")]
