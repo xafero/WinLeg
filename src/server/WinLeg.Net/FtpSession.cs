@@ -240,11 +240,10 @@ namespace WinLeg.Net
 
         private TcpListener CreatePassiveListener()
         {
-            var port = 0;
-            
-            // TODO Select next port?
-            
-            var listen = new TcpListener(IPAddress.Any, port);
+            var queue = _server.DataPorts;
+            var port = CollExt.TryDequeue(queue, out var newPort) ? newPort : 0;
+            var addr = IPAddress.Any;
+            var listen = new TcpListener(addr, port);
             return listen;
         }
 
@@ -371,8 +370,9 @@ namespace WinLeg.Net
                 }
                 Reply(150, "Opening data connection for directory listing.");
                 using (var stream = data.GetStream())
-                using (var writer = new StreamWriter(stream, new UTF8Encoding(false)) { NewLine = "\r\n" })
+                using (var writer = new StreamWriter(stream, new UTF8Encoding(false)))
                 {
+                    writer.NewLine = "\r\n";
                     foreach (var entry in entries)
                     {
                         writer.WriteLine(FormatEntry(entry));
@@ -403,8 +403,9 @@ namespace WinLeg.Net
                 }
                 Reply(150, "Opening data connection for name listing.");
                 using (var stream = data.GetStream())
-                using (var writer = new StreamWriter(stream, new UTF8Encoding(false)) { NewLine = "\r\n" })
+                using (var writer = new StreamWriter(stream, new UTF8Encoding(false)))
                 {
+                    writer.NewLine = "\r\n";
                     foreach (var entry in entries)
                     {
                         writer.WriteLine(Path.GetFileName(entry));

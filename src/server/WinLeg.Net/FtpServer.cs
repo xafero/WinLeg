@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
+// ReSharper disable UseObjectOrCollectionInitializer
 
 // ReSharper disable UnusedMember.Global
 
@@ -14,9 +16,12 @@ namespace WinLeg.Net
         private Thread _acceptThread;
         private volatile bool _running;
 
-        public FtpServer(int port, string root, string user = null, string password = null)
+        internal Queue<int> DataPorts;
+
+        public FtpServer(int port, int[] datP, string root, string user = null, string password = null)
         {
             _port = port;
+            DataPorts = new Queue<int>(datP);
             Root = root;
             User = user;
             Password = password;
@@ -29,7 +34,8 @@ namespace WinLeg.Net
 
         public void Start()
         {
-            _listener = new TcpListener(IPAddress.Any, _port);
+            var addr = IPAddress.Any;
+            _listener = new TcpListener(addr, _port);
             _listener.Start();
             _running = true;
             _acceptThread = new Thread(AcceptLoop);

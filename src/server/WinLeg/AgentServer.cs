@@ -79,8 +79,10 @@ namespace WinLeg
                 throw new InvalidOperationException("FTP root directory does not exist: " + root);
             }
             StopFtp();
-            var mainPort = arg.P.FirstOrDefault() ?? 21;
-            _ftp = new FtpServer(mainPort, Path.GetFullPath(root), arg.U, arg.S);
+            var ports = arg.P ?? new int?[0];
+            var mainPort = ports.FirstOrDefault() ?? 21;
+            var dataPorts = ports.Skip(1).Select(p => (int)p).ToArray();
+            _ftp = new FtpServer(mainPort, dataPorts, Path.GetFullPath(root), arg.U, arg.S);
             _ftp.Start();
             return true;
         }
