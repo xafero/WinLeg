@@ -190,7 +190,7 @@ namespace WinLeg
                     case Method.listWindows:
                         return Ok(request, Desktops.ListWindows());
                     case Method.screenshot:
-                        return Ok(request, Screenshots.Capture());
+                        return Ok(request, Screenshots.Capture(OptionalHandle(request)));
                     case Method.mouseMove:
                         var move = Mouse(request);
                         return Ok(request, Mice.Move(move.X.Value, move.Y.Value));
@@ -336,6 +336,20 @@ namespace WinLeg
                 throw new InvalidOperationException("Missing key!");
             }
             return arg.K;
+        }
+
+        private static long? OptionalHandle(Request request)
+        {
+            if (request.P == null)
+            {
+                return null;
+            }
+            var arg = request.P.ToObject<HandleArg>();
+            if (arg == null || arg.H == 0)
+            {
+                return null;
+            }
+            return arg.H;
         }
 
         private static long ToHandle(Request request)

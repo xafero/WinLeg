@@ -15,7 +15,7 @@ namespace WinLegMCP.API
         Task<bool> Ping(CancellationToken token = default);
         Task<SystemInfo> GetSystemInfo(CancellationToken token = default);
         Task<List<WindowInfo>> ListWindows(CancellationToken token = default);
-        Task<Screenshot> TakeScreenshot(CancellationToken token = default);
+        Task<Screenshot> TakeScreenshot(long? hwnd = null, CancellationToken token = default);
         Task<bool> MoveMouse(int x, int y, CancellationToken token = default);
         Task<bool> MouseLeftDown(CancellationToken token = default);
         Task<bool> MouseLeftUp(CancellationToken token = default);

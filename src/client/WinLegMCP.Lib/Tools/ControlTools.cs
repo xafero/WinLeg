@@ -43,11 +43,12 @@ namespace WinLegMCP.Tools
         ) => factory.Get(id).ListWindows(token);
 
         [McpServerTool(Name = "take_screenshot")]
-        [Description("Take a screenshot of a computer")]
+        [Description("Take a screenshot of the entire desktop or one window")]
         public async Task<ImageContentBlock> TakeScreenshotAsync(
             [Description("The computer's ID")] string id,
+            [Description("Optional window handle")] long? hwnd = null,
             CancellationToken token = default
-        ) => (await factory.Get(id).TakeScreenshot(token)).B.ToPng();
+        ) => (await factory.Get(id).TakeScreenshot(hwnd, token)).B.ToPng();
 
         [McpServerTool(Name = "move_mouse")]
         [Description("Move the mouse cursor to the given absolute screen coordinates")]

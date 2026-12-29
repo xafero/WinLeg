@@ -42,8 +42,9 @@ namespace WinLegMCP.Agents
         public Task<List<WindowInfo>> ListWindows(CancellationToken token = default)
             => CallAsync<List<WindowInfo>>(Method.listWindows, null, token);
 
-        public Task<Screenshot> TakeScreenshot(CancellationToken token = default)
-            => CallAsync<Screenshot>(Method.screenshot, null, token);
+        public Task<Screenshot> TakeScreenshot(long? hwnd = null, CancellationToken token = default)
+            => CallAsync<Screenshot>(Method.screenshot, hwnd == null || hwnd.Value == 0
+                ? null : new HandleArg { H = hwnd.Value }, token);
 
         public Task<bool> MoveMouse(int x, int y, CancellationToken token = default)
             => CallAsync<bool>(Method.mouseMove, new MouseArg { X = x, Y = y }, token);

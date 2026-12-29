@@ -118,6 +118,12 @@ namespace WinLeg.Lib
 
         [DllImport("user32")]
         [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool PrintWindow(IntPtr hWnd, IntPtr hdcBlt, uint nFlags);
+
+        internal const uint PW_RENDERFULLCONTENT = 0x00000002;
+
+        [DllImport("user32")]
+        [return: MarshalAs(UnmanagedType.Bool)]
         internal static extern bool SetCursorPos(int x, int y);
 
         [DllImport("user32")]
