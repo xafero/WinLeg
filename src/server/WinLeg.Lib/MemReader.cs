@@ -73,7 +73,7 @@ namespace WinLeg.Lib
             }
         }
 
-        private static bool IsReadable(MemProtect protect)
+        internal static bool IsReadable(MemProtect protect)
         {
             return (protect & (MemProtect.ReadOnly | MemProtect.ReadWrite | MemProtect.WriteCopy
                                | MemProtect.ExecuteRead | MemProtect.ExecuteReadWrite

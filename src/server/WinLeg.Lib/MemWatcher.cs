@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
 using WinLeg.Common.Responses.Mem;
+using static WinLeg.Lib.MemReader;
 using static WinLeg.Common.Tools.TextTool;
 using static WinLeg.Lib.Kernel32;
 using static WinLeg.Common.Tools.ByteTool;
@@ -23,16 +24,6 @@ namespace WinLeg.Lib
         {
             public MemRegion Meta;
             public byte[] Data;
-        }
-
-        public static IntPtr OpenProc(int pid)
-        {
-            var acc = PROCESS_VM_READ | PROCESS_QUERY_INFORMATION;
-            var handle = OpenProcess(acc, false, pid);
-            if (handle == IntPtr.Zero)
-                throw new InvalidOperationException("Failed to open process #" + pid + "!");
-
-            return handle;
         }
 
         public static MemWatchResult Watch(int pid, int durationMs, int intervalMs,
@@ -127,7 +118,7 @@ namespace WinLeg.Lib
                     {
                         result[(ulong)baseAddress] = new CapturedRegion
                         {
-                            Meta = ToMemRegion(mbi, baseAddress, size),
+                            Meta = ToMemRegion(mbi),
                             Data = ReadRegion(handle, mbi.BaseAddress, size)
                         };
                     }
@@ -140,20 +131,6 @@ namespace WinLeg.Lib
                 address = new IntPtr(next);
             }
             return result;
-        }
-
-        private static MemRegion ToMemRegion(MEMORY_BASIC_INFORMATION mbi, long baseAddr, long size)
-        {
-            return new MemRegion
-            {
-                A = baseAddr,
-                S = size,
-                B = mbi.AllocationBase.ToInt64(),
-                P = mbi.AllocationProtect,
-                T = mbi.State,
-                R = mbi.Protect,
-                X = mbi.Type
-            };
         }
 
         private static byte[] ReadRegion(IntPtr handle, IntPtr baseAddress, long size)
@@ -177,13 +154,6 @@ namespace WinLeg.Lib
                 offset += read.ToInt64();
             }
             return data.ToArray();
-        }
-
-        private static bool IsReadable(MemProtect protect)
-        {
-            return (protect & (MemProtect.ReadOnly | MemProtect.ReadWrite |
-                               MemProtect.WriteCopy | MemProtect.ExecuteRead |
-                               MemProtect.ExecuteReadWrite | MemProtect.ExecuteWriteCopy)) != 0;
         }
 
         private static bool Diff(Snapshot previous, Snapshot current, int step, long atMs,
