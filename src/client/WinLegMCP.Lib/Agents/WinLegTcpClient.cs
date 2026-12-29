@@ -251,7 +251,7 @@ namespace WinLegMCP.Agents
             var response = JsonTool.Read<Response>(line);
             if (response.I != request.I)
             {
-                throw new WinLegAgentError(500, $"Response id {response.I} does not match request id {request.I}.");
+                throw new IOException($"Response id {response.I} does not match request id {request.I}.");
             }
             return response;
         }
