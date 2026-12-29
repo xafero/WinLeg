@@ -213,7 +213,6 @@ namespace WinLeg.Net
             if (NeedLogin()) return true;
             ClosePassive();
             _passiveListener = CreatePassiveListener();
-            _passiveListener.Start();
             var port = ((IPEndPoint)_passiveListener.LocalEndpoint).Port;
             var address = _client.Client.LocalEndPoint as IPEndPoint;
             var host = address != null ? address.Address.ToString() : "127.0.0.1";
@@ -233,7 +232,6 @@ namespace WinLeg.Net
             }
             ClosePassive();
             _passiveListener = CreatePassiveListener();
-            _passiveListener.Start();
             var port = ((IPEndPoint)_passiveListener.LocalEndpoint).Port;
             Reply(229, "Entering Extended Passive Mode (|||" + port + "|).");
             return true;
@@ -250,6 +248,7 @@ namespace WinLeg.Net
                 try
                 {
                     var listen = new TcpListener(addr, port);
+                    listen.Start();
                     return listen;
                 }
                 catch (Exception)
