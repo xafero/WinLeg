@@ -285,8 +285,8 @@ namespace WinLegMCP.Tools
         ) => factory.Get(id).StopFtp(token);
 
         [McpServerTool(Name = "ftp_status")]
-        [Description("Check whether the embedded FTP server is running")]
-        public Task<bool> FtpStatus(
+        [Description("Shows the embedded FTP server's endpoint while alive")]
+        public Task<string> FtpStatus(
             [Description("The computer's ID")] string id,
             CancellationToken token = default
         ) => factory.Get(id).FtpStatus(token);

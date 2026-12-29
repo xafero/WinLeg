@@ -336,7 +336,7 @@ namespace WinLeg
                     case Method.stopFtp:
                         return Ok(request, s.StopFtp());
                     case Method.ftpStatus:
-                        return Ok(request, s.GetFtpEndpoint().ToString());
+                        return Ok(request, s.GetFtpEndpoint()?.ToString() ?? "");
                     case Method.update:
                         var update = request.P != null ? request.P.ToObject<UpdateArg>() : null;
                         if (update == null)

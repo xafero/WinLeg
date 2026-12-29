@@ -48,7 +48,7 @@ namespace WinLegMCP.API
         Task<bool> StartFtp(int? port = null, string? user = null,
             string? pass = null, CancellationToken token = default, string? root = null);
         Task<bool> StopFtp(CancellationToken token = default);
-        Task<bool> FtpStatus(CancellationToken token = default);
+        Task<string> FtpStatus(CancellationToken token = default);
         Task<bool> Update(string url, string? sha256 = null, CancellationToken token = default);
     }
 }

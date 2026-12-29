@@ -139,8 +139,8 @@ namespace WinLegMCP.Agents
         public Task<bool> StopFtp(CancellationToken token = default)
             => CallAsync<bool>(Method.stopFtp, null, token);
 
-        public Task<bool> FtpStatus(CancellationToken token = default)
-            => CallAsync<bool>(Method.ftpStatus, null, token);
+        public Task<string> FtpStatus(CancellationToken token = default)
+            => CallAsync<string>(Method.ftpStatus, null, token);
 
         public Task<bool> Update(string url, string? sha256 = null, CancellationToken token = default)
             => CallAsync<bool>(Method.update, new UpdateArg { U = url, S = sha256 }, token);
