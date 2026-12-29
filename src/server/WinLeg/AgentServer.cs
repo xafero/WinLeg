@@ -352,7 +352,8 @@ namespace WinLeg
                             Clamp(watch.D, 100, 60000, 5000),
                             Clamp(watch.I, 100, 5000, 500),
                             Clamp(watch.C, 1, 5000, 200),
-                            Clamp(watch.S, 0, 256, 32)));
+                            Clamp(watch.S, 0, 256, 32),
+                            watch.T));
                     case Method.procMemRead:
                         var memRead = request.P != null ? request.P.ToObject<MemReadArg>() : null;
                         if (memRead == null || memRead.P <= 0)

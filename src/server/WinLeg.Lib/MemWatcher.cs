@@ -28,13 +28,13 @@ namespace WinLeg.Lib
         }
 
         public static MemWatchResult Watch(int pid, int durationMs, int intervalMs,
-            int maxChanges, int sampleBytes)
+            int maxChanges, int sampleBytes, MemType[] types)
         {
             var name = GetProcName(pid);
             var handle = OpenProc(pid);
             try
             {
-                var baseline = Capture(handle);
+                var baseline = Capture(handle, types);
                 var stopwatch = Stopwatch.StartNew();
                 var previous = baseline;
                 var changes = new List<MemChange>();
@@ -47,7 +47,7 @@ namespace WinLeg.Lib
                     Snapshot current;
                     try
                     {
-                        current = Capture(handle);
+                        current = Capture(handle, types);
                     }
                     catch (Exception)
                     {
@@ -99,7 +99,7 @@ namespace WinLeg.Lib
         {
         }
 
-        private static Snapshot Capture(IntPtr handle)
+        private static Snapshot Capture(IntPtr handle, MemType[] types)
         {
             var result = new Snapshot();
             var address = IntPtr.Zero;
@@ -112,7 +112,8 @@ namespace WinLeg.Lib
                 {
                     break;
                 }
-                if (mbi.State == MemState.Commit && IsReadable(mbi.Protect) && (mbi.Protect & MemProtect.Guard) == 0)
+                if (mbi.State == MemState.Commit && IsReadable(mbi.Protect) && (mbi.Protect & MemProtect.Guard) == 0
+                    && (types == null || types.Length == 0 || Array.IndexOf(types, mbi.Type) >= 0))
                 {
                     var baseAddress = mbi.BaseAddress.ToInt64();
                     var size = mbi.RegionSize.ToInt64();
