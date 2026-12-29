@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace WinLeg.Common.Responses
+namespace WinLeg.Lib
 {
     [StructLayout(LayoutKind.Sequential)]
     public struct Point

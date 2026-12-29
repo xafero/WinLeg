@@ -5,7 +5,7 @@ using System.Threading;
 
 // ReSharper disable UnusedMember.Global
 
-namespace FunFtp
+namespace WinLeg.Net
 {
     public sealed class FtpServer : IDisposable
     {

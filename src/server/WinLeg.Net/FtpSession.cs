@@ -8,7 +8,7 @@ using System.Text;
 // ReSharper disable PossibleInvalidOperationException
 // ReSharper disable LocalizableElement
 
-namespace FunFtp
+namespace WinLeg.Net
 {
     internal sealed class FtpSession
     {

@@ -9,7 +9,7 @@ using WinLeg.Common.Base;
 using WinLeg.Common.Requests;
 using WinLeg.Common.Tools;
 using WinLeg.Lib;
-using FunFtp;
+using WinLeg.Net;
 
 // ReSharper disable PossibleInvalidOperationException
 // ReSharper disable UnusedMember.Global
@@ -336,7 +336,7 @@ namespace WinLeg
                     case Method.stopFtp:
                         return Ok(request, s.StopFtp());
                     case Method.ftpStatus:
-                        return Ok(request, s.GetFtpEndpoint()?.ToString() ?? "");
+                        return Ok(request, s.GetFtpEndpoint()?.ToString());
                     case Method.update:
                         var update = request.P != null ? request.P.ToObject<UpdateArg>() : null;
                         if (update == null)
