@@ -42,6 +42,21 @@ namespace WinLegMCP.Tools
             CancellationToken token = default
         ) => factory.Get(id).ListWindows(token);
 
+        [McpServerTool(Name = "get_front_app", UseStructuredContent = true)]
+        [Description("Get the foreground process and its main top-level visible windows")]
+        public Task<FrontApp> GetFrontApp(
+            [Description("The computer's ID")] string id,
+            CancellationToken token = default
+        ) => factory.Get(id).GetFrontApp(token);
+
+        [McpServerTool(Name = "get_window_text")]
+        [Description("Get the text of a window")]
+        public Task<string> GetWindowText(
+            [Description("The computer's ID")] string id,
+            [Description("The window handle")] long hwnd,
+            CancellationToken token = default
+        ) => factory.Get(id).GetWindowText(hwnd, token);
+
         [McpServerTool(Name = "take_screenshot")]
         [Description("Take a screenshot of the entire desktop or one window")]
         public async Task<ImageContentBlock> TakeScreenshotAsync(

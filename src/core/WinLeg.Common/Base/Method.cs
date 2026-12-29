@@ -11,6 +11,8 @@ namespace WinLeg.Common.Base
         pong,
         systemInfo,
         listWindows,
+        getFrontApp,
+        getWindowText,
         screenshot,
         mouseMove,
         mouseLeftDown,

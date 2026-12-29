@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 using WinLeg.Common.Responses;
 using static WinLeg.Lib.User32;
@@ -18,6 +19,94 @@ namespace WinLeg.Lib
                 return true;
             }, IntPtr.Zero);
             return result;
+        }
+
+        public static FrontApp GetFrontApp()
+        {
+            var foreground = GetForegroundWindow();
+            if (foreground == IntPtr.Zero)
+            {
+                throw new InvalidOperationException("No foreground window!");
+            }
+            GetWindowThreadProcessId(foreground, out var pid);
+            if (pid == 0)
+            {
+                throw new InvalidOperationException("Foreground window has no owning process!");
+            }
+            var windows = new List<WindowInfo>();
+            EnumWindows(delegate(IntPtr hWnd, IntPtr lParam)
+            {
+                if (IsWindowVisible(hWnd)
+                    && GetWindowThreadProcessId(hWnd, out var windowPid) != 0
+                    && windowPid == pid)
+                {
+                    windows.Add(CreateInfo(hWnd, foreground));
+                }
+                return true;
+            }, IntPtr.Zero);
+            return new FrontApp { P = CreateProcInfo(pid, foreground), W = windows };
+        }
+
+        private static ProcInfo CreateProcInfo(uint pid, IntPtr foreground)
+        {
+            using (var proc = Process.GetProcessById((int)pid))
+            {
+                var ageMinutes = 0.0;
+                try
+                {
+                    ageMinutes = (DateTime.Now - proc.StartTime).TotalMinutes;
+                }
+                catch (Exception)
+                {
+                    // Ignore!
+                }
+                return new ProcInfo
+                {
+                    P = proc.Id,
+                    N = proc.ProcessName,
+                    E = SafeMainModule(proc),
+                    H = foreground.ToInt64(),
+                    T = WindowText(foreground.ToInt64()),
+                    A = ageMinutes,
+                    W = SafeWorkingSet(proc)
+                };
+            }
+        }
+
+        private static string SafeMainModule(Process proc)
+        {
+            try
+            {
+                return proc.MainModule?.FileName ?? string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
+
+        private static long SafeWorkingSet(Process proc)
+        {
+            try
+            {
+                return proc.WorkingSet64;
+            }
+            catch (Exception)
+            {
+                return 0;
+            }
+        }
+
+        public static string WindowText(long handle)
+        {
+            var ptr = new IntPtr(handle);
+            if (ptr == IntPtr.Zero || !IsWindow(ptr))
+            {
+                throw new InvalidOperationException($"Invalid window handle {handle}!");
+            }
+            var buffer = new StringBuilder(256);
+            GetWindowText(ptr, buffer, buffer.Capacity);
+            return buffer.ToString();
         }
 
         public static List<WindowInfo> ListChildWindows(long parent, bool descendants, string textFilter)

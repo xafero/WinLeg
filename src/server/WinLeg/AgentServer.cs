@@ -189,6 +189,10 @@ namespace WinLeg
                         return Ok(request, Systems.Get());
                     case Method.listWindows:
                         return Ok(request, Desktops.ListWindows());
+                    case Method.getFrontApp:
+                        return Ok(request, Desktops.GetFrontApp());
+                    case Method.getWindowText:
+                        return Ok(request, Desktops.WindowText(ToHandle(request)));
                     case Method.screenshot:
                         return Ok(request, Screenshots.Capture(OptionalHandle(request)));
                     case Method.mouseMove:
