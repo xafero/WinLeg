@@ -1,8 +1,8 @@
 #!/bin/sh
 
-dotnet build server/WinLeg          -f net40     -o dist/vm
-dotnet build client/WinLegMCP.Http  -r linux-x64 -o dist/http
-dotnet build client/WinLegMCP.Stdio -r linux-x64 -o dist/stdio
+dotnet publish server/WinLeg          -c Release -f net40     -o dist/vm
+dotnet publish client/WinLegMCP.Http  -c Release -r linux-x64 -o dist/http
+dotnet publish client/WinLegMCP.Stdio -c Release -r linux-x64 -o dist/stdio
 
 rm -f dist/vm/*.pdb
 rm -f dist/winleg.7z
