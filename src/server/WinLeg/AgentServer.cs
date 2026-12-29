@@ -366,7 +366,7 @@ namespace WinLeg
                         {
                             throw new InvalidOperationException("Missing pid!");
                         }
-                        return Ok(request, MemReader.Regions(regions.P));
+                        return Ok(request, MemReader.GetRegions(regions.P));
                     case Method.update:
                         var update = request.P != null ? request.P.ToObject<UpdateArg>() : null;
                         if (update == null)
