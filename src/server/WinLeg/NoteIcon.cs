@@ -47,13 +47,15 @@ namespace WinLeg
 				.OfType<AssemblyInformationalVersionAttribute>()
 				.FirstOrDefault();
 			var version = info != null ? info.InformationalVersion : "1.0";
-			var text = version;
-			if (version.StartsWith("1.0+"))
+			var text = "WinLeg " + version;
+			var plus = version.IndexOf('+');
+			if (plus >= 0)
 			{
-				var built = version.Substring(4);
+				var built = version.Substring(plus + 1);
 				var dot = built.IndexOf('.');
 				if (dot >= 0) built = built.Substring(0, dot);
-				text = "WinLeg 1.0\nBuilt: " + built + " UTC";
+				text = "WinLeg " + version.Substring(0, plus)
+				                 + "\n[ " + built + " ]";
 			}
 			MessageBox.Show(text, "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
 		}
