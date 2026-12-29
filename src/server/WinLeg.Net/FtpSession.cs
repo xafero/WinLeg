@@ -12,6 +12,11 @@ namespace WinLeg.Net
 {
     internal sealed class FtpSession
     {
+        private const StringComparison Oc = StringComparison.OrdinalIgnoreCase;
+        private const StringSplitOptions Sso = StringSplitOptions.RemoveEmptyEntries;
+        private static readonly char Dc = Path.DirectorySeparatorChar;
+        private static readonly char Ac = Path.AltDirectorySeparatorChar;
+
         private readonly FtpServer _server;
         private readonly TcpClient _client;
         private StreamReader _reader;
@@ -79,7 +84,7 @@ namespace WinLeg.Net
                     Reply(211, "No features.");
                     return true;
                 case "OPTS":
-                    if (argument.StartsWith("UTF8", StringComparison.OrdinalIgnoreCase))
+                    if (argument.StartsWith("UTF8", Oc))
                     {
                         Reply(200, "UTF8 mode enabled.");
                     }
@@ -184,13 +189,13 @@ namespace WinLeg.Net
         private bool Type(string argument)
         {
             if (NeedLogin()) return true;
-            var parts = argument.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length >= 1 && parts[0].Equals("A", StringComparison.OrdinalIgnoreCase))
+            var parts = argument.Split(new[] { ' ' }, Sso);
+            if (parts.Length >= 1 && parts[0].Equals("A", Oc))
             {
                 _ascii = true;
                 Reply(200, "Type set to A.");
             }
-            else if (parts.Length >= 1 && parts[0].Equals("I", StringComparison.OrdinalIgnoreCase))
+            else if (parts.Length >= 1 && parts[0].Equals("I", Oc))
             {
                 _ascii = false;
                 Reply(200, "Type set to I.");
@@ -220,7 +225,7 @@ namespace WinLeg.Net
         private bool ExtendedPassive(string argument)
         {
             if (NeedLogin()) return true;
-            if (!string.IsNullOrEmpty(argument) && !argument.Equals("all", StringComparison.OrdinalIgnoreCase))
+            if (!string.IsNullOrEmpty(argument) && !argument.Equals("all", Oc))
             {
                 Reply(501, "Bad EPSV argument.");
                 return true;
@@ -299,9 +304,10 @@ namespace WinLeg.Net
                 ? Path.Combine(_server.Root, remote.TrimStart('\\', '/'))
                 : Path.Combine(CurrentDir, remote);
             var full = Path.GetFullPath(combined);
-            var root = Path.GetFullPath(_server.Root);
-            if (full != root && !full.StartsWith(root + Path.DirectorySeparatorChar,
-                    StringComparison.OrdinalIgnoreCase))
+            var tmp = Path.GetFullPath(_server.Root);
+            var root = tmp.TrimEnd(Dc, Ac);
+            if (!string.Equals(full, root, Oc) &&
+                !full.StartsWith(root + Dc, Oc))
             {
                 return null;
             }
@@ -310,25 +316,22 @@ namespace WinLeg.Net
 
         private string ToRemote(string local)
         {
-            var trimmed = Path.GetFullPath(_server.Root)
-                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            var trimmed = Path.GetFullPath(_server.Root).TrimEnd(Dc, Ac);
             var full = Path.GetFullPath(local);
-            if (string.Equals(full, trimmed, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(full, trimmed, Oc))
             {
                 return "/";
             }
-            var root = trimmed + Path.DirectorySeparatorChar;
-            var relative = full.StartsWith(root, StringComparison.OrdinalIgnoreCase)
+            var root = trimmed + Dc;
+            var relative = full.StartsWith(root, Oc)
                 ? full.Substring(root.Length)
                 : full;
-            return "/" + relative.Replace(Path.DirectorySeparatorChar, '/').Replace(Path.AltDirectorySeparatorChar, '/')
-                .TrimEnd('/');
+            return "/" + relative.Replace(Dc, '/').Replace(Ac, '/').TrimEnd('/');
         }
 
         private static string ListingPath(string argument)
         {
-            // Clients send flag tokens first, e.g. "LIST -la /sub".
-            foreach (var token in argument.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+            foreach (var token in argument.Split(new[] { ' ' }, Sso))
             {
                 if (!token.StartsWith("-"))
                 {
