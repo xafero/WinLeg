@@ -1,3 +1,5 @@
+using WinLeg.Common.Base;
+
 namespace WinLeg.Common.Responses
 {
     public sealed class MemRegion
@@ -5,9 +7,9 @@ namespace WinLeg.Common.Responses
         public long A { get; set; }
         public long S { get; set; }
         public long Ab { get; set; }
-        public uint Ap { get; set; }
-        public uint St { get; set; }
-        public uint Pr { get; set; }
-        public uint Ty { get; set; }
+        public MemProtect Ap { get; set; }
+        public MemState St { get; set; }
+        public MemProtect Pr { get; set; }
+        public MemType Ty { get; set; }
     }
 }

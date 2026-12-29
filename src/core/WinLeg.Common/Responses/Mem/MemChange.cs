@@ -1,8 +1,10 @@
+using WinLeg.Common.Base;
+
 namespace WinLeg.Common.Responses
 {
     public sealed class MemChange
     {
-        public string K { get; set; }
+        public MemChangeKind K { get; set; }
         public int Step { get; set; }
         public long At { get; set; }
         public MemRegion Region { get; set; }

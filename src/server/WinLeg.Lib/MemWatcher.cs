@@ -4,8 +4,13 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
+using WinLeg.Common.Base;
 using WinLeg.Common.Responses;
 using static WinLeg.Lib.Kernel32;
+using System;
+using System.Runtime.InteropServices;
+using WinLeg.Common.Base;
+using MEMORY_BASIC_INFORMATION = WinLeg.Lib.MemBasicInfo;
 
 // ReSharper disable InconsistentNaming
 
@@ -98,7 +103,7 @@ namespace WinLeg.Lib
                 {
                     break;
                 }
-                if (mbi.State == MEM_COMMIT && IsReadable(mbi.Protect) && (mbi.Protect & PAGE_GUARD) == 0)
+                if (mbi.State == MemState.Commit && IsReadable(mbi.Protect) && (mbi.Protect & MemProtect.Guard) == 0)
                 {
                     var baseAddress = mbi.BaseAddress.ToInt64();
                     var size = mbi.RegionSize.ToInt64();
@@ -153,10 +158,11 @@ namespace WinLeg.Lib
             return data.ToArray();
         }
 
-        private static bool IsReadable(uint protect)
+        private static bool IsReadable(MemProtect protect)
         {
-            return (protect & (PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY
-                               | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)) != 0;
+            return (protect & (MemProtect.ReadOnly | MemProtect.ReadWrite | MemProtect.WriteCopy
+                               | MemProtect.ExecuteRead | MemProtect.ExecuteReadWrite | MemProtect.ExecuteWriteCopy)) !=
+                   0;
         }
 
         private static bool Diff(Snapshot previous, Snapshot current, int step, long atMs,
@@ -170,7 +176,7 @@ namespace WinLeg.Lib
                 {
                     Add(new MemChange
                     {
-                        K = "added", Step = step, At = atMs, Region = pair.Value.Meta,
+                        K = MemChangeKind.Added, Step = step, At = atMs, Region = pair.Value.Meta,
                         OldRegion = null, Ranges = new MemChangeRange[0],
                         Sample = ToHex(pair.Value.Data, 0, Math.Min(sampleBytes, pair.Value.Data.Length))
                     });
@@ -191,7 +197,7 @@ namespace WinLeg.Lib
                     }
                     Add(new MemChange
                     {
-                        K = metaChanged ? "meta" : "changed", Step = step, At = atMs,
+                        K = metaChanged ? MemChangeKind.Meta : MemChangeKind.Changed, Step = step, At = atMs,
                         Region = pair.Value.Meta, OldRegion = oldRegion.Meta,
                         Ranges = ranges, ChangedBytes = changed
                     });
@@ -203,7 +209,7 @@ namespace WinLeg.Lib
                 {
                     Add(new MemChange
                     {
-                        K = "removed", Step = step, At = atMs, Region = null,
+                        K = MemChangeKind.Removed, Step = step, At = atMs, Region = null,
                         OldRegion = pair.Value.Meta, Ranges = new MemChangeRange[0],
                         OldSample = ToHex(pair.Value.Data, 0, Math.Min(sampleBytes, pair.Value.Data.Length))
                     });
