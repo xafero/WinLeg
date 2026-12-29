@@ -24,6 +24,7 @@ namespace WinLeg.Lib
         {
             public MemRegion Meta;
             public byte[] Data;
+            public ulong Hash;
         }
 
         public static MemWatchResult Watch(int pid, int durationMs, int intervalMs,
@@ -117,10 +118,13 @@ namespace WinLeg.Lib
                     var size = mbi.RegionSize.ToInt64();
                     if (size > 0)
                     {
+                        ulong hash;
+                        var data = ReadRegion(handle, mbi.BaseAddress, size, out hash);
                         result[(ulong)baseAddress] = new CapturedRegion
                         {
                             Meta = ToMemRegion(mbi),
-                            Data = ReadRegion(handle, mbi.BaseAddress, size)
+                            Data = data,
+                            Hash = hash
                         };
                     }
                 }
@@ -134,11 +138,12 @@ namespace WinLeg.Lib
             return result;
         }
 
-        private static byte[] ReadRegion(IntPtr handle, IntPtr baseAddress, long size)
+        private static byte[] ReadRegion(IntPtr handle, IntPtr baseAddress, long size, out ulong hash)
         {
             var data = new byte[size];
             var offset = 0L;
             var chunk = new byte[ChunkSize];
+            hash = 14695981039346656037UL;
             while (offset < size)
             {
                 var toRead = (int)Math.Min(ChunkSize, size - offset);
@@ -149,11 +154,25 @@ namespace WinLeg.Lib
                     break;
                 }
                 Array.Copy(chunk, 0, data, offset, read.ToInt64());
+                var count = (int)read.ToInt64();
+                for (var i = 0; i < count; i++)
+                {
+                    unchecked
+                    {
+                        hash ^= chunk[i];
+                        hash *= 1099511628211UL;
+                    }
+                }
                 offset += read.ToInt64();
             }
             if (offset < size)
             {
                 Array.Resize(ref data, (int)offset);
+            }
+            unchecked
+            {
+                hash ^= (ulong)data.Length;
+                hash *= 1099511628211UL;
             }
             return data;
         }
@@ -175,6 +194,10 @@ namespace WinLeg.Lib
                                   || oldRegion.Meta.T != pair.Value.Meta.T
                                   || oldRegion.Meta.X != pair.Value.Meta.X
                                   || oldRegion.Meta.B != pair.Value.Meta.B;
+                if (!metaChanged && oldRegion.Hash == pair.Value.Hash)
+                {
+                    continue;
+                }
                 var ranges = GetChangedRanges(oldRegion.Data, pair.Value.Data, sampleBytes);
                 if (metaChanged || ranges.Length > 0)
                 {
