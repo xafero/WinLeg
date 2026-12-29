@@ -38,6 +38,9 @@ namespace WinLeg.Common.Base
         killProcess,
         runProcess,
         readRegistry,
+        startFtp,
+        stopFtp,
+        ftpStatus,
         update,
         quit
     }

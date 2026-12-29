@@ -9,6 +9,7 @@ using WinLeg.Common.Base;
 using WinLeg.Common.Requests;
 using WinLeg.Common.Tools;
 using WinLeg.Lib;
+using FunFtp;
 
 // ReSharper disable PossibleInvalidOperationException
 // ReSharper disable UnusedMember.Global
@@ -27,6 +28,7 @@ namespace WinLeg
         private TcpListener _listener;
         private Thread _acceptThread;
         private volatile bool _running;
+        private FtpServer _ftp;
 
         public AgentServer(int port, string token)
         {
@@ -63,7 +65,36 @@ namespace WinLeg
 
         public void Dispose()
         {
+            StopFtp();
             Stop();
+        }
+
+        private bool StartFtp(FtpArg arg)
+        {
+            var root = arg == null ? "" : arg.R;
+            root = Path.GetFullPath(root);
+            if (arg == null || string.IsNullOrWhiteSpace(root) || !Directory.Exists(root))
+            {
+                throw new InvalidOperationException("FTP root directory does not exist: " + root);
+            }
+            StopFtp();
+            _ftp = new FtpServer(arg.P ?? 21, Path.GetFullPath(root), arg.U, arg.S);
+            _ftp.Start();
+            return true;
+        }
+
+        private bool StopFtp()
+        {
+            if (_ftp == null) return false;
+            _ftp.Stop();
+            _ftp.Dispose();
+            _ftp = null;
+            return true;
+        }
+
+        private bool FtpStatus()
+        {
+            return _ftp != null && _ftp.IsRunning;
         }
 
         private void AcceptLoop()
@@ -137,7 +168,7 @@ namespace WinLeg
                                 continue;
                             }
                             if (request.M == Method.quit) break;
-                            var response = Dispatch(request);
+                            var response = Dispatch(this, request);
                             Send(writer, response);
                             if (request.M == Method.update && response.E == null)
                             {
@@ -177,7 +208,7 @@ namespace WinLeg
             writer.Write(JsonTool.Write(response) + TextTool.NewLine);
         }
 
-        private static Response Dispatch(Request request)
+        private static Response Dispatch(AgentServer s, Request request)
         {
             try
             {
@@ -300,6 +331,12 @@ namespace WinLeg
                             throw new InvalidOperationException("Missing registry path!");
                         }
                         return Ok(request, Regs.ReadRegistry(reg.P));
+                    case Method.startFtp:
+                        return Ok(request, s.StartFtp(request.P != null ? request.P.ToObject<FtpArg>() : null));
+                    case Method.stopFtp:
+                        return Ok(request, s.StopFtp());
+                    case Method.ftpStatus:
+                        return Ok(request, s.FtpStatus());
                     case Method.update:
                         var update = request.P != null ? request.P.ToObject<UpdateArg>() : null;
                         if (update == null)

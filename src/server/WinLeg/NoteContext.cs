@@ -16,11 +16,10 @@ namespace WinLeg
 			_obj.noteIcon.Visible = true;
 
 			int port;
-			if (!int.TryParse(Environment.GetEnvironmentVariable("WINLEG_PORT"), out port))
-			{
-				port = 18765;
-			}
-			_server = new AgentServer(port, Environment.GetEnvironmentVariable("WINLEG_TOKEN") ?? "winleg");
+			var envPort = Environment.GetEnvironmentVariable("WINLEG_PORT");
+			if (!int.TryParse(envPort, out port)) port = 18765;
+			var envToken = Environment.GetEnvironmentVariable("WINLEG_TOKEN");
+			_server = new AgentServer(port, envToken ?? "winleg");
 			_server.Start();
 		}
 

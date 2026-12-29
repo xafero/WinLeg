@@ -35,16 +35,20 @@ namespace WinLegMCP.API
         Task<List<MenuItem>> GetMenuBar(long hwnd, CancellationToken token = default);
         Task<bool> ClickMenuItem(long hwnd, string item, CancellationToken token = default);
         Task<bool> ClickButton(long hwnd, CancellationToken token = default);
-        Task<List<WindowInfo>> ListChildWindows(long parent, bool descendants = false, 
+        Task<List<WindowInfo>> ListChildWindows(long parent, bool descendants = false,
             string? textFilter = null, CancellationToken token = default);
         Task<bool> ActivateWindow(long hwnd, CancellationToken token = default);
-        Task<List<ProcInfo>> FindProcesses(string? name = null, int? pid = null, 
+        Task<List<ProcInfo>> FindProcesses(string? name = null, int? pid = null,
             long? hwnd = null, int? age = null, CancellationToken token = default);
         Task<int> StartProcess(string path, CancellationToken token = default);
         Task<bool> KillProcess(int pid, CancellationToken token = default);
-        Task<RunResult> RunProcess(string path, string[]? args = null, string? workingDir = null, 
+        Task<RunResult> RunProcess(string path, string[]? args = null, string? workingDir = null,
             int? timeoutMs = null, int? maxLines = null, CancellationToken token = default);
         Task<RegKey> ReadRegistry(string path, CancellationToken token = default);
+        Task<bool> StartFtp(int? port = null, string? user = null,
+            string? pass = null, CancellationToken token = default, string? root = null);
+        Task<bool> StopFtp(CancellationToken token = default);
+        Task<bool> FtpStatus(CancellationToken token = default);
         Task<bool> Update(string url, string? sha256 = null, CancellationToken token = default);
     }
 }

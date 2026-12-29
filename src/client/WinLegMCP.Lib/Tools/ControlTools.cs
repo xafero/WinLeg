@@ -267,6 +267,30 @@ namespace WinLegMCP.Tools
             CancellationToken token = default
         ) => factory.Get(id).ReadRegistry(path, token);
 
+        [McpServerTool(Name = "start_ftp_server", Destructive = true)]
+        [Description("Start the embedded FTP server for upload/download")]
+        public Task<bool> StartFtpServer(
+            [Description("The computer's ID")] string id,
+            [Description("Optional FTP port")] int? port = 12021,
+            [Description("Optional user")] string? user = "guest",
+            [Description("Optional pass")] string? pass = "guest",
+            CancellationToken token = default
+        ) => factory.Get(id).StartFtp(port, user, pass, token);
+
+        [McpServerTool(Name = "stop_ftp_server")]
+        [Description("Stop the embedded FTP server")]
+        public Task<bool> StopFtpServer(
+            [Description("The computer's ID")] string id,
+            CancellationToken token = default
+        ) => factory.Get(id).StopFtp(token);
+
+        [McpServerTool(Name = "ftp_status")]
+        [Description("Check whether the embedded FTP server is running")]
+        public Task<bool> FtpStatus(
+            [Description("The computer's ID")] string id,
+            CancellationToken token = default
+        ) => factory.Get(id).FtpStatus(token);
+
         [McpServerTool(Name = "update")]
         [Description("Updates the computer tray application to the newest version")]
         public Task<bool> Update(

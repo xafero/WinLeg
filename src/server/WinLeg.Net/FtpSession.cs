@@ -4,7 +4,6 @@ using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using System.Threading;
 
 // ReSharper disable PossibleInvalidOperationException
 // ReSharper disable LocalizableElement

@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\WinLeg.Lib\WinLeg.Lib.csproj" />
+    <ProjectReference Include="..\WinLeg.Net\WinLeg.Net.csproj" />
   </ItemGroup>
 
 </Project>
