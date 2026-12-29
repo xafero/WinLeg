@@ -11,20 +11,15 @@ using static WinLeg.Lib.Kernel32;
 
 namespace WinLeg.Lib
 {
-    // Takes a baseline snapshot of a process's readable memory, polls it for a
-    // while, and reports only what changed: regions that appeared/disappeared,
-    // regions whose metadata changed, and coalesced byte ranges that differ.
-    // Only the previous snapshot is kept (in the agent, never sent to the
-    // consumer), so a 1.6 GB process costs one in-memory copy, not a transfer.
     public static class MemWatcher
     {
-        private const int ChunkSize = 1024 * 1024; // read in 1 MiB chunks, never one giant allocation
-        private const int BlockSize = 4096; // diff granularity for coalescing changed ranges
+        private const int ChunkSize = 1024 * 1024;
+        private const int BlockSize = 4096;
 
         private sealed class CapturedRegion
         {
             public MemRegion Meta;
-            public byte[] Data; // bytes actually read (may be shorter than Meta.S on a partial read)
+            public byte[] Data;
         }
 
         public static MemWatchResult Watch(int pid, int durationMs, int intervalMs,
@@ -55,7 +50,7 @@ namespace WinLeg.Lib
                     }
                     catch (Exception)
                     {
-                        completed = false; // process died / handle went away: keep what we have
+                        completed = false;
                         break;
                     }
                     step++;
@@ -128,7 +123,7 @@ namespace WinLeg.Lib
                 var next = mbi.BaseAddress.ToInt64() + mbi.RegionSize.ToInt64();
                 if (next <= address.ToInt64())
                 {
-                    break; // guard against a non-advancing query looping forever
+                    break;
                 }
                 address = new IntPtr(next);
             }
@@ -147,7 +142,7 @@ namespace WinLeg.Lib
                 if (!ReadProcessMemory(handle, new IntPtr(baseAddress.ToInt64() + offset), chunk, toRead, out read)
                     || read.ToInt64() <= 0)
                 {
-                    break; // partial read: keep what we got, diffs will be over the common prefix
+                    break;
                 }
                 for (var i = 0; i < read.ToInt64(); i++)
                 {
@@ -164,7 +159,6 @@ namespace WinLeg.Lib
                                | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)) != 0;
         }
 
-        // Returns true when the change list hit maxChanges.
         private static bool Diff(Snapshot previous, Snapshot current, int step, long atMs,
             List<MemChange> changes, int maxChanges, int sampleBytes)
         {
@@ -228,9 +222,6 @@ namespace WinLeg.Lib
             }
         }
 
-        // Coalesces differing 4 KiB blocks into ranges trimmed to the exact
-        // differing span, sampling up to sampleBytes of old/new data from
-        // its start (the whole span when it fits, T=false).
         private static MemChangeRange[] ChangedRanges(byte[] oldData, byte[] newData, int sampleBytes)
         {
             var ranges = new List<MemChangeRange>();
@@ -248,9 +239,6 @@ namespace WinLeg.Lib
                     {
                         blockEnd = Math.Min(common, blockEnd + BlockSize);
                     }
-                    // Trim to the exact first/last differing byte, so a single
-                    // changed byte reports L=1 and its full old/new value
-                    // instead of a whole 4 KiB block with a 32-byte sample.
                     var first = start;
                     while (oldData[first] == newData[first])
                     {

@@ -9,7 +9,6 @@ using System.Threading;
 using WinLeg.Lib;
 
 // ReSharper disable PossibleNullReferenceException
-
 // ReSharper disable LocalizableElement
 
 namespace WinLeg

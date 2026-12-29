@@ -20,8 +20,6 @@ namespace WinLeg.Lib
         internal const uint PAGE_EXECUTE_WRITECOPY = 0x80;
         internal const uint PAGE_GUARD = 0x100;
 
-        // IntPtr fields keep the struct layout correct on both 32- and 64-bit
-        // (BaseAddress / AllocationBase / RegionSize are all SIZE_T-sized).
         [StructLayout(LayoutKind.Sequential)]
         internal struct MEMORY_BASIC_INFORMATION
         {
