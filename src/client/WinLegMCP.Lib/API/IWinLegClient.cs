@@ -45,7 +45,7 @@ namespace WinLegMCP.API
         Task<RunResult> RunProcess(string path, string[]? args = null, string? workingDir = null,
             int? timeoutMs = null, int? maxLines = null, CancellationToken token = default);
         Task<RegKey> ReadRegistry(string path, CancellationToken token = default);
-        Task<bool> StartFtp(int? port = null, string? user = null,
+        Task<bool> StartFtp(string? ports = null, string? user = null,
             string? pass = null, CancellationToken token = default, string? root = null);
         Task<bool> StopFtp(CancellationToken token = default);
         Task<string> FtpStatus(CancellationToken token = default);

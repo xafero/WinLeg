@@ -271,11 +271,11 @@ namespace WinLegMCP.Tools
         [Description("Start the embedded FTP server for upload/download")]
         public Task<bool> StartFtpServer(
             [Description("The computer's ID")] string id,
-            [Description("Optional FTP port")] int? port = 12021,
+            [Description("Optional FTP ports")] string? ports = "12021 ; 12032 ; 12033 ; 12034",
             [Description("Optional user")] string? user = "guest",
             [Description("Optional pass")] string? pass = "guest",
             CancellationToken token = default
-        ) => factory.Get(id).StartFtp(port, user, pass, token);
+        ) => factory.Get(id).StartFtp(ports, user, pass, token);
 
         [McpServerTool(Name = "stop_ftp_server")]
         [Description("Stop the embedded FTP server")]

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
@@ -131,10 +132,10 @@ namespace WinLegMCP.Agents
         public Task<RegKey> ReadRegistry(string path, CancellationToken token = default)
             => CallAsync<RegKey>(Method.readRegistry, new PathArg { P = path }, token);
 
-        public Task<bool> StartFtp(int? port = null, string? user = null,
+        public Task<bool> StartFtp(string? ports = null, string? user = null,
             string? pass = null, CancellationToken token = default, string? root = null)
             => CallAsync<bool>(Method.startFtp,
-                new FtpArg { R = root ?? @"C:\", P = port, U = user, S = pass }, token);
+                new FtpArg { R = root ?? @"C:\", P = SplitPorts(ports), U = user, S = pass }, token);
 
         public Task<bool> StopFtp(CancellationToken token = default)
             => CallAsync<bool>(Method.stopFtp, null, token);
@@ -144,6 +145,13 @@ namespace WinLegMCP.Agents
 
         public Task<bool> Update(string url, string? sha256 = null, CancellationToken token = default)
             => CallAsync<bool>(Method.update, new UpdateArg { U = url, S = sha256 }, token);
+
+        private static int?[] SplitPorts(string? ports)
+        {
+            var sso = StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries;
+            var parts = ports?.Split(';', sso) ?? [];
+            return parts.Select(p => int.TryParse(p, out var x) ? x : default(int?)).ToArray();
+        }
 
         private async Task<T> CallAsync<T>(Method method, object? parameters, CancellationToken token)
         {
