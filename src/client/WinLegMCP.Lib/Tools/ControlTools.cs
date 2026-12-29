@@ -291,6 +291,18 @@ namespace WinLegMCP.Tools
             CancellationToken token = default
         ) => factory.Get(id).FtpStatus(token);
 
+        [McpServerTool(Name = "watch_memory", UseStructuredContent = true)]
+        [Description("Snapshot a process's memory, then poll it for the given duration")]
+        public Task<MemWatchResult> WatchMemory(
+            [Description("The computer's ID")] string id,
+            [Description("The process id to observe")] int pid,
+            [Description("Watch duration in millisec")] int durationMs = 5000,
+            [Description("Poll interval in millisec")] int intervalMs = 500,
+            [Description("Maximum changes to report")] int maxChanges = 200,
+            [Description("Max bytes of data sampled")] int sampleBytes = 32,
+            CancellationToken token = default
+        ) => factory.Get(id).WatchMemory(pid, durationMs, intervalMs, maxChanges, sampleBytes, token);
+
         [McpServerTool(Name = "update")]
         [Description("Updates the computer tray application to the newest version")]
         public Task<bool> Update(

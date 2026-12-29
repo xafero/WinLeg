@@ -50,5 +50,7 @@ namespace WinLegMCP.API
         Task<bool> StopFtp(CancellationToken token = default);
         Task<string> FtpStatus(CancellationToken token = default);
         Task<bool> Update(string url, string? sha256 = null, CancellationToken token = default);
+        Task<MemWatchResult> WatchMemory(int pid, int durationMs = 5000, int intervalMs = 500,
+            int maxChanges = 200, int sampleBytes = 32, CancellationToken token = default);
     }
 }

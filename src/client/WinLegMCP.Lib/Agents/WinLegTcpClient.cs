@@ -146,6 +146,11 @@ namespace WinLegMCP.Agents
         public Task<bool> Update(string url, string? sha256 = null, CancellationToken token = default)
             => CallAsync<bool>(Method.update, new UpdateArg { U = url, S = sha256 }, token);
 
+        public Task<MemWatchResult> WatchMemory(int pid, int durationMs = 5000, int intervalMs = 500,
+            int maxChanges = 200, int sampleBytes = 32, CancellationToken token = default)
+            => CallAsync<MemWatchResult>(Method.watchMemory,
+                new MemWatchArg { P = pid, D = durationMs, I = intervalMs, C = maxChanges, S = sampleBytes }, token);
+
         private static int?[] SplitPorts(string? ports)
         {
             var sso = StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries;

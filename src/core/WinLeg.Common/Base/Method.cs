@@ -42,6 +42,7 @@ namespace WinLeg.Common.Base
         stopFtp,
         ftpStatus,
         update,
+        watchMemory,
         quit
     }
 }

@@ -341,6 +341,17 @@ namespace WinLeg
                         return Ok(request, s.StopFtp());
                     case Method.ftpStatus:
                         return Ok(request, s.GetFtpEndpoint()?.ToString() ?? "none");
+                    case Method.watchMemory:
+                        var watch = request.P != null ? request.P.ToObject<MemWatchArg>() : null;
+                        if (watch == null || watch.P <= 0)
+                        {
+                            throw new InvalidOperationException("Missing pid!");
+                        }
+                        return Ok(request, MemWatcher.Watch(watch.P,
+                            Clamp(watch.D, 100, 60000, 5000),
+                            Clamp(watch.I, 100, 5000, 500),
+                            Clamp(watch.C, 1, 5000, 200),
+                            Clamp(watch.S, 0, 256, 32)));
                     case Method.update:
                         var update = request.P != null ? request.P.ToObject<UpdateArg>() : null;
                         if (update == null)
@@ -361,6 +372,12 @@ namespace WinLeg
             {
                 return new Response { I = request.I, E = new Error { C = 500, M = ex.Message } };
             }
+        }
+
+        private static int Clamp(int? value, int min, int max, int fallback)
+        {
+            if (!value.HasValue) return fallback;
+            return Math.Max(min, Math.Min(max, value.Value));
         }
 
         private static MouseArg Mouse(Request request)
