@@ -25,7 +25,7 @@ namespace FunFtp
         public string Root { get; private set; }
         public string User { get; private set; }
         public string Password { get; private set; }
-        public bool IsRunning => _running;
+        public EndPoint Endpoint => _running ? _listener.LocalEndpoint : null;
 
         public void Start()
         {

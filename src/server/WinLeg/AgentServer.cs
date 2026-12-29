@@ -92,9 +92,9 @@ namespace WinLeg
             return true;
         }
 
-        private bool FtpStatus()
+        private EndPoint GetFtpEndpoint()
         {
-            return _ftp != null && _ftp.IsRunning;
+            return _ftp?.Endpoint;
         }
 
         private void AcceptLoop()
@@ -336,7 +336,7 @@ namespace WinLeg
                     case Method.stopFtp:
                         return Ok(request, s.StopFtp());
                     case Method.ftpStatus:
-                        return Ok(request, s.FtpStatus());
+                        return Ok(request, s.GetFtpEndpoint().ToString());
                     case Method.update:
                         var update = request.P != null ? request.P.ToObject<UpdateArg>() : null;
                         if (update == null)
