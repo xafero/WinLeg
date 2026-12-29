@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
@@ -16,12 +15,12 @@ namespace WinLeg.Net
         private Thread _acceptThread;
         private volatile bool _running;
 
-        internal Queue<int> DataPorts;
+        internal int[] DataPorts;
 
         public FtpServer(int port, int[] datP, string root, string user = null, string password = null)
         {
             _port = port;
-            DataPorts = new Queue<int>(datP);
+            DataPorts = datP;
             Root = root;
             User = user;
             Password = password;

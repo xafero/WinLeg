@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Net;
@@ -240,11 +241,23 @@ namespace WinLeg.Net
 
         private TcpListener CreatePassiveListener()
         {
-            var queue = _server.DataPorts;
-            var port = CollExt.TryDequeue(queue, out var newPort) ? newPort : 0;
+            var queue = new Queue<int>(_server.DataPorts);
+            queue.Enqueue(0);
+
             var addr = IPAddress.Any;
-            var listen = new TcpListener(addr, port);
-            return listen;
+            while (CollExt.TryDequeue(queue, out var port))
+            {
+                try
+                {
+                    var listen = new TcpListener(addr, port);
+                    return listen;
+                }
+                catch (Exception)
+                {
+                    // Ignore!
+                }
+            }
+            throw new InvalidOperationException("No port found!");
         }
 
         private bool Port(string argument)
