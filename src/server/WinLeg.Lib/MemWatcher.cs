@@ -2,12 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Threading;
 using WinLeg.Common.Responses.Mem;
+using static WinLeg.Common.Tools.TextTool;
+using static WinLeg.Common.Tools.ByteTool;
 using static WinLeg.Lib.Kernel32;
 using MEMORY_BASIC_INFORMATION = WinLeg.Lib.MemBasicInfo;
 
+// ReSharper disable InlineOutVariableDeclaration
 // ReSharper disable InconsistentNaming
 
 namespace WinLeg.Lib
@@ -27,7 +29,8 @@ namespace WinLeg.Lib
             int maxChanges, int sampleBytes)
         {
             var name = Process.GetProcessById(pid).ProcessName;
-            var handle = OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_INFORMATION, false, pid);
+            var acc = PROCESS_VM_READ | PROCESS_QUERY_INFORMATION;
+            var handle = OpenProcess(acc, false, pid);
             if (handle == IntPtr.Zero)
             {
                 throw new InvalidOperationException("Failed to open process #" + pid + "!");
@@ -68,12 +71,12 @@ namespace WinLeg.Lib
                     N = name,
                     D = durationMs,
                     I = intervalMs,
-                    Steps = step,
-                    BaselineRegions = baseline.Count,
-                    FinalRegions = previous.Count,
-                    Completed = completed,
-                    Truncated = truncated,
-                    Changes = changes.ToArray()
+                    S = step,
+                    B = baseline.Count,
+                    F = previous.Count,
+                    C = completed,
+                    T = truncated,
+                    M = changes.ToArray()
                 };
             }
             finally
@@ -93,8 +96,8 @@ namespace WinLeg.Lib
             while (true)
             {
                 MEMORY_BASIC_INFORMATION mbi;
-                var queried = VirtualQueryEx(handle, address, out mbi,
-                    new IntPtr(Marshal.SizeOf(typeof(MEMORY_BASIC_INFORMATION))));
+                var mbiSize = Marshal.SizeOf(typeof(MEMORY_BASIC_INFORMATION));
+                var queried = VirtualQueryEx(handle, address, out mbi, new IntPtr(mbiSize));
                 if (queried == IntPtr.Zero)
                 {
                     break;
@@ -111,11 +114,11 @@ namespace WinLeg.Lib
                             {
                                 A = baseAddress,
                                 S = size,
-                                Ab = mbi.AllocationBase.ToInt64(),
-                                Ap = mbi.AllocationProtect,
-                                St = mbi.State,
-                                Pr = mbi.Protect,
-                                Ty = mbi.Type
+                                B = mbi.AllocationBase.ToInt64(),
+                                P = mbi.AllocationProtect,
+                                T = mbi.State,
+                                R = mbi.Protect,
+                                X = mbi.Type
                             },
                             Data = ReadRegion(handle, mbi.BaseAddress, size)
                         };
@@ -140,8 +143,8 @@ namespace WinLeg.Lib
             {
                 var toRead = (int)Math.Min(ChunkSize, size - offset);
                 IntPtr read;
-                if (!ReadProcessMemory(handle, new IntPtr(baseAddress.ToInt64() + offset), chunk, toRead, out read)
-                    || read.ToInt64() <= 0)
+                if (!ReadProcessMemory(handle, new IntPtr(baseAddress.ToInt64() + offset), 
+                        chunk, toRead, out read) || read.ToInt64() <= 0)
                 {
                     break;
                 }
@@ -156,9 +159,9 @@ namespace WinLeg.Lib
 
         private static bool IsReadable(MemProtect protect)
         {
-            return (protect & (MemProtect.ReadOnly | MemProtect.ReadWrite | MemProtect.WriteCopy
-                               | MemProtect.ExecuteRead | MemProtect.ExecuteReadWrite | MemProtect.ExecuteWriteCopy)) !=
-                   0;
+            return (protect & (MemProtect.ReadOnly | MemProtect.ReadWrite |
+                               MemProtect.WriteCopy | MemProtect.ExecuteRead |
+                               MemProtect.ExecuteReadWrite | MemProtect.ExecuteWriteCopy)) != 0;
         }
 
         private static bool Diff(Snapshot previous, Snapshot current, int step, long atMs,
@@ -172,18 +175,22 @@ namespace WinLeg.Lib
                 {
                     Add(new MemChange
                     {
-                        K = MemChangeKind.Added, Step = step, At = atMs, Region = pair.Value.Meta,
-                        OldRegion = null, Ranges = new MemChangeRange[0],
-                        Sample = ToHex(pair.Value.Data, 0, Math.Min(sampleBytes, pair.Value.Data.Length))
+                        K = MemChangeKind.Added, 
+                        S = step, 
+                        A = atMs, 
+                        R = pair.Value.Meta,
+                        O = null, 
+                        B = new MemChangeRange[0],
+                        M = ToHex(pair.Value.Data, 0, Math.Min(sampleBytes, pair.Value.Data.Length))
                     });
                     continue;
                 }
                 var metaChanged = oldRegion.Meta.S != pair.Value.Meta.S
-                                  || oldRegion.Meta.Pr != pair.Value.Meta.Pr
-                                  || oldRegion.Meta.St != pair.Value.Meta.St
-                                  || oldRegion.Meta.Ty != pair.Value.Meta.Ty
-                                  || oldRegion.Meta.Ab != pair.Value.Meta.Ab;
-                var ranges = ChangedRanges(oldRegion.Data, pair.Value.Data, sampleBytes);
+                                  || oldRegion.Meta.R != pair.Value.Meta.R
+                                  || oldRegion.Meta.T != pair.Value.Meta.T
+                                  || oldRegion.Meta.X != pair.Value.Meta.X
+                                  || oldRegion.Meta.B != pair.Value.Meta.B;
+                var ranges = GetChangedRanges(oldRegion.Data, pair.Value.Data, sampleBytes);
                 if (metaChanged || ranges.Length > 0)
                 {
                     long changed = 0;
@@ -193,9 +200,13 @@ namespace WinLeg.Lib
                     }
                     Add(new MemChange
                     {
-                        K = metaChanged ? MemChangeKind.Meta : MemChangeKind.Changed, Step = step, At = atMs,
-                        Region = pair.Value.Meta, OldRegion = oldRegion.Meta,
-                        Ranges = ranges, ChangedBytes = changed
+                        K = metaChanged ? MemChangeKind.Meta : MemChangeKind.Changed, 
+                        S = step, 
+                        A = atMs,
+                        R = pair.Value.Meta, 
+                        O = oldRegion.Meta,
+                        B = ranges, 
+                        C = changed
                     });
                 }
             }
@@ -205,9 +216,13 @@ namespace WinLeg.Lib
                 {
                     Add(new MemChange
                     {
-                        K = MemChangeKind.Removed, Step = step, At = atMs, Region = null,
-                        OldRegion = pair.Value.Meta, Ranges = new MemChangeRange[0],
-                        OldSample = ToHex(pair.Value.Data, 0, Math.Min(sampleBytes, pair.Value.Data.Length))
+                        K = MemChangeKind.Removed,
+                        S = step,
+                        A = atMs,
+                        R = null,
+                        O = pair.Value.Meta,
+                        B = new MemChangeRange[0],
+                        W = ToHex(pair.Value.Data, 0, Math.Min(sampleBytes, pair.Value.Data.Length))
                     });
                 }
             }
@@ -224,7 +239,7 @@ namespace WinLeg.Lib
             }
         }
 
-        private static MemChangeRange[] ChangedRanges(byte[] oldData, byte[] newData, int sampleBytes)
+        private static MemChangeRange[] GetChangedRanges(byte[] oldData, byte[] newData, int sampleLen)
         {
             var ranges = new List<MemChangeRange>();
             var common = Math.Min(oldData.Length, newData.Length);
@@ -233,10 +248,10 @@ namespace WinLeg.Lib
             {
                 var start = block * BlockSize;
                 var end = Math.Min(common, start + BlockSize);
-                if (!BytesEqual(oldData, newData, start, end))
+                if (!AreBytesEqual(oldData, newData, start, end))
                 {
                     var blockEnd = end;
-                    while (blockEnd < common && !BytesEqual(oldData, newData, blockEnd,
+                    while (blockEnd < common && !AreBytesEqual(oldData, newData, blockEnd,
                                Math.Min(common, blockEnd + BlockSize)))
                     {
                         blockEnd = Math.Min(common, blockEnd + BlockSize);
@@ -260,14 +275,14 @@ namespace WinLeg.Lib
                         }
                     }
                     var length = last - first + 1;
-                    var sample = Math.Min(sampleBytes, length);
+                    var sample = Math.Min(sampleLen, length);
                     ranges.Add(new MemChangeRange
                     {
                         O = first,
                         L = length,
                         C = differing,
-                        Old = ToHex(oldData, first, sample),
-                        New = ToHex(newData, first, sample),
+                        D = ToHex(oldData, first, sample),
+                        N = ToHex(newData, first, sample),
                         T = sample < length
                     });
                     block = blockEnd / BlockSize;
@@ -278,28 +293,6 @@ namespace WinLeg.Lib
                 }
             }
             return ranges.ToArray();
-        }
-
-        private static bool BytesEqual(byte[] a, byte[] b, int start, int end)
-        {
-            for (var i = start; i < end; i++)
-            {
-                if (a[i] != b[i])
-                {
-                    return false;
-                }
-            }
-            return true;
-        }
-
-        private static string ToHex(byte[] data, int offset, int count)
-        {
-            var builder = new StringBuilder(count * 2);
-            for (var i = 0; i < count; i++)
-            {
-                builder.Append(data[offset + i].ToString("X2"));
-            }
-            return builder.ToString();
         }
     }
 }
