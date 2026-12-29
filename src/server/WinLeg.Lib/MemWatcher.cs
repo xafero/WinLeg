@@ -4,15 +4,9 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
 using WinLeg.Common.Responses.Mem;
-using System;
-using System.Collections.Generic;
-using System.Runtime.InteropServices;
-using WinLeg.Common.Responses.Mem;
 using static WinLeg.Common.Tools.TextTool;
 using static WinLeg.Lib.Kernel32;
-using static WinLeg.Common.Tools.TextTool;
 using static WinLeg.Common.Tools.ByteTool;
-using static WinLeg.Lib.Kernel32;
 using MEMORY_BASIC_INFORMATION = WinLeg.Lib.MemBasicInfo;
 
 // ReSharper disable InlineOutVariableDeclaration
