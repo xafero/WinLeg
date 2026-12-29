@@ -6,11 +6,11 @@ namespace WinLeg.Common.Responses.Mem
         public string N { get; set; }
         public long D { get; set; }
         public long I { get; set; }
-        public int Steps { get; set; }
-        public int BaselineRegions { get; set; }
-        public int FinalRegions { get; set; }
-        public bool Completed { get; set; }
-        public bool Truncated { get; set; }
-        public MemChange[] Changes { get; set; }
+        public int S { get; set; }
+        public int B { get; set; }
+        public int F { get; set; }
+        public bool C { get; set; }
+        public bool T { get; set; }
+        public MemChange[] M { get; set; }
     }
 }

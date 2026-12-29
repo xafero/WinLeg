@@ -5,8 +5,8 @@ namespace WinLeg.Common.Responses.Mem
         public long O { get; set; }
         public long L { get; set; }
         public long C { get; set; }
-        public string Old { get; set; }
-        public string New { get; set; }
+        public string D { get; set; }
+        public string N { get; set; }
         public bool T { get; set; }
     }
 }

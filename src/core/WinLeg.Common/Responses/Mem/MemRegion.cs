@@ -4,10 +4,10 @@ namespace WinLeg.Common.Responses.Mem
     {
         public long A { get; set; }
         public long S { get; set; }
-        public long Ab { get; set; }
-        public MemProtect Ap { get; set; }
-        public MemState St { get; set; }
-        public MemProtect Pr { get; set; }
-        public MemType Ty { get; set; }
+        public long B { get; set; }
+        public MemProtect P { get; set; }
+        public MemState T { get; set; }
+        public MemProtect R { get; set; }
+        public MemType X { get; set; }
     }
 }
