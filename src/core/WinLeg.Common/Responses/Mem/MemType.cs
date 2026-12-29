@@ -1,4 +1,4 @@
-namespace WinLeg.Common.Base
+namespace WinLeg.Common.Responses.Mem
 {
     public enum MemType
     {

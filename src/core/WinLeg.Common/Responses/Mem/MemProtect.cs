@@ -1,6 +1,6 @@
 using System;
 
-namespace WinLeg.Common.Base
+namespace WinLeg.Common.Responses.Mem
 {
     [Flags]
     public enum MemProtect

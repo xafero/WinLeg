@@ -1,6 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
-using WinLeg.Common.Base;
+using WinLeg.Common.Responses.Mem;
 
 namespace WinLeg.Lib
 {

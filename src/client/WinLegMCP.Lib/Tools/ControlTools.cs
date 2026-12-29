@@ -6,6 +6,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using WinLeg.Common.Base;
 using WinLeg.Common.Responses;
+using WinLeg.Common.Responses.Mem;
 using WinLegMCP.API;
 
 // ReSharper disable UnusedMember.Global

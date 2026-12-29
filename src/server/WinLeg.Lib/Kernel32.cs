@@ -1,6 +1,5 @@
 using System;
 using System.Runtime.InteropServices;
-using WinLeg.Common.Base;
 using MEMORY_BASIC_INFORMATION = WinLeg.Lib.MemBasicInfo;
 
 // ReSharper disable InconsistentNaming

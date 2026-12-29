@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using WinLeg.Common.Base;
 using WinLeg.Common.Responses;
+using WinLeg.Common.Responses.Mem;
 
 // ReSharper disable UnusedMember.Global
 

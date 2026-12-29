@@ -1,6 +1,4 @@
-using WinLeg.Common.Base;
-
-namespace WinLeg.Common.Responses
+namespace WinLeg.Common.Responses.Mem
 {
     public sealed class MemChange
     {

@@ -12,6 +12,7 @@ using WinLeg.Common;
 using WinLeg.Common.Base;
 using WinLeg.Common.Requests;
 using WinLeg.Common.Responses;
+using WinLeg.Common.Responses.Mem;
 using WinLeg.Common.Tools;
 using WinLegMCP.API;
 

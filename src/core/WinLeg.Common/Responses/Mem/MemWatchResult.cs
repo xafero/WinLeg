@@ -1,4 +1,4 @@
-namespace WinLeg.Common.Responses
+namespace WinLeg.Common.Responses.Mem
 {
     public sealed class MemWatchResult
     {

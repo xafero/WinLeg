@@ -4,12 +4,8 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
-using WinLeg.Common.Base;
-using WinLeg.Common.Responses;
+using WinLeg.Common.Responses.Mem;
 using static WinLeg.Lib.Kernel32;
-using System;
-using System.Runtime.InteropServices;
-using WinLeg.Common.Base;
 using MEMORY_BASIC_INFORMATION = WinLeg.Lib.MemBasicInfo;
 
 // ReSharper disable InconsistentNaming
@@ -18,8 +14,8 @@ namespace WinLeg.Lib
 {
     public static class MemWatcher
     {
-        private const int ChunkSize = 1024 * 1024;
-        private const int BlockSize = 4096;
+        private const int ChunkSize = 1 * 1024 * 1024;
+        private const int BlockSize = 4 * 1024;
 
         private sealed class CapturedRegion
         {
