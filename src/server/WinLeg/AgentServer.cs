@@ -8,6 +8,7 @@ using System.Threading;
 using WinLeg.Common;
 using WinLeg.Common.Base;
 using WinLeg.Common.Requests;
+using WinLeg.Common.Requests.Mem;
 using WinLeg.Common.Tools;
 using WinLeg.Lib;
 using WinLeg.Net;

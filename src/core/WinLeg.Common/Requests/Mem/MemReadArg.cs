@@ -1,4 +1,4 @@
-namespace WinLeg.Common.Requests
+namespace WinLeg.Common.Requests.Mem
 {
     public sealed class MemReadArg
     {
