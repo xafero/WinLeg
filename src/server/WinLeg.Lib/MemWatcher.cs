@@ -143,28 +143,28 @@ namespace WinLeg.Lib
         {
             var data = new byte[size];
             var offset = 0L;
-            var chunk = new byte[ChunkSize];
+            var chunk = Marshal.AllocHGlobal(ChunkSize);
             hash = 14695981039346656037UL;
-            while (offset < size)
+            try
             {
-                var toRead = (int)Math.Min(ChunkSize, size - offset);
-                IntPtr read;
-                if (!ReadProcessMemory(handle, new IntPtr(baseAddress.ToInt64() + offset),
-                        chunk, toRead, out read) || read.ToInt64() <= 0)
+                while (offset < size)
                 {
-                    break;
-                }
-                Array.Copy(chunk, 0, data, offset, read.ToInt64());
-                var count = (int)read.ToInt64();
-                for (var i = 0; i < count; i++)
-                {
-                    unchecked
+                    var toRead = (int)Math.Min(ChunkSize, size - offset);
+                    UIntPtr read;
+                    if (!ReadProcessMemory(handle, new IntPtr(baseAddress.ToInt64() + offset),
+                            chunk, new UIntPtr((uint)toRead), out read) || read.ToUInt64() <= 0)
                     {
-                        hash ^= chunk[i];
-                        hash *= 1099511628211UL;
+                        break;
                     }
+                    var count = (int)read.ToUInt64();
+                    Marshal.Copy(chunk, data, (int)offset, count);
+                    hash = Hash(data, (int)offset, count, hash);
+                    offset += (long)read.ToUInt64();
                 }
-                offset += read.ToInt64();
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(chunk);
             }
             if (offset < size)
             {
@@ -176,6 +176,30 @@ namespace WinLeg.Lib
                 hash *= 1099511628211UL;
             }
             return data;
+        }
+
+        private static ulong Hash(byte[] data, int offset, int count, ulong hash)
+        {
+            var end = offset + count;
+            while (offset + 8 <= end)
+            {
+                unchecked
+                {
+                    hash ^= BitConverter.ToUInt64(data, offset);
+                    hash *= 1099511628211UL;
+                }
+                offset += 8;
+            }
+            while (offset < end)
+            {
+                unchecked
+                {
+                    hash ^= data[offset];
+                    hash *= 1099511628211UL;
+                }
+                offset++;
+            }
+            return hash;
         }
 
         private static bool Diff(Snapshot previous, Snapshot current, int step, long atMs,

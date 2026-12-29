@@ -25,5 +25,9 @@ namespace WinLeg.Lib
         [DllImport("kernel32", SetLastError = true)]
         internal static extern bool ReadProcessMemory(IntPtr hProcess, IntPtr lpBaseAddress,
             byte[] lpBuffer, int dwSize, out IntPtr lpNumberOfBytesRead);
+
+        [DllImport("kernel32", SetLastError = true)]
+        internal static extern bool ReadProcessMemory(IntPtr hProcess, IntPtr lpBaseAddress,
+            IntPtr lpBuffer, UIntPtr nSize, out UIntPtr lpNumberOfBytesRead);
     }
 }
