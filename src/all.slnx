@@ -9,6 +9,7 @@
   </Folder>
   <Folder Name="/server/">
     <Project Path="server/WinLeg.Lib/WinLeg.Lib.csproj" />
+    <Project Path="server/WinLeg.Net/WinLeg.Net.csproj" />
     <Project Path="server/WinLeg/WinLeg.csproj" />
   </Folder>
 </Solution>
