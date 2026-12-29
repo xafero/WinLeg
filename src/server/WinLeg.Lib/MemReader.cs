@@ -15,7 +15,7 @@ namespace WinLeg.Lib
         public static IntPtr OpenProc(int pid)
         {
             var acc = PROCESS_VM_READ | PROCESS_QUERY_INFORMATION;
-            var handle = Kernel32.OpenProcess(acc, false, pid);
+            var handle = OpenProcess(acc, false, pid);
             if (handle == IntPtr.Zero)
                 throw new InvalidOperationException("Failed to open process #" + pid + "!");
 

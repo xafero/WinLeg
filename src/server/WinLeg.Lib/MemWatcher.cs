@@ -4,6 +4,12 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
 using WinLeg.Common.Responses.Mem;
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using WinLeg.Common.Responses.Mem;
+using static WinLeg.Common.Tools.TextTool;
+using static WinLeg.Lib.Kernel32;
 using static WinLeg.Common.Tools.TextTool;
 using static WinLeg.Common.Tools.ByteTool;
 using static WinLeg.Lib.Kernel32;
@@ -25,16 +31,21 @@ namespace WinLeg.Lib
             public byte[] Data;
         }
 
-        public static MemWatchResult Watch(int pid, int durationMs, int intervalMs,
-            int maxChanges, int sampleBytes)
+        public static IntPtr OpenProc(int pid)
         {
-            var name = Process.GetProcessById(pid).ProcessName;
             var acc = PROCESS_VM_READ | PROCESS_QUERY_INFORMATION;
             var handle = OpenProcess(acc, false, pid);
             if (handle == IntPtr.Zero)
-            {
                 throw new InvalidOperationException("Failed to open process #" + pid + "!");
-            }
+
+            return handle;
+        }
+
+        public static MemWatchResult Watch(int pid, int durationMs, int intervalMs,
+            int maxChanges, int sampleBytes)
+        {
+            var name = GetProcName(pid);
+            var handle = OpenProc(pid);
             try
             {
                 var stopwatch = Stopwatch.StartNew();
@@ -65,24 +76,36 @@ namespace WinLeg.Lib
                     }
                     previous = current;
                 }
-                return new MemWatchResult
-                {
-                    P = pid,
-                    N = name,
-                    D = durationMs,
-                    I = intervalMs,
-                    S = step,
-                    B = baseline.Count,
-                    F = previous.Count,
-                    C = completed,
-                    T = truncated,
-                    M = changes.ToArray()
-                };
+                return ToMemWatch(pid, name, durationMs, intervalMs, step,
+                    baseline, previous, completed, truncated, changes);
             }
             finally
             {
                 CloseHandle(handle);
             }
+        }
+
+        private static string GetProcName(int pid)
+        {
+            return Process.GetProcessById(pid).ProcessName;
+        }
+
+        private static MemWatchResult ToMemWatch(int pid, string name, int durationMs, int intervalMs, int step,
+            Snapshot baseline, Snapshot previous, bool completed, bool truncated, List<MemChange> changes)
+        {
+            return new MemWatchResult
+            {
+                P = pid,
+                N = name,
+                D = durationMs,
+                I = intervalMs,
+                S = step,
+                B = baseline.Count,
+                F = previous.Count,
+                C = completed,
+                T = truncated,
+                M = changes.ToArray()
+            };
         }
 
         private sealed class Snapshot : SortedDictionary<ulong, CapturedRegion>
@@ -110,16 +133,7 @@ namespace WinLeg.Lib
                     {
                         result[(ulong)baseAddress] = new CapturedRegion
                         {
-                            Meta = new MemRegion
-                            {
-                                A = baseAddress,
-                                S = size,
-                                B = mbi.AllocationBase.ToInt64(),
-                                P = mbi.AllocationProtect,
-                                T = mbi.State,
-                                R = mbi.Protect,
-                                X = mbi.Type
-                            },
+                            Meta = ToMemRegion(mbi, baseAddress, size),
                             Data = ReadRegion(handle, mbi.BaseAddress, size)
                         };
                     }
@@ -134,6 +148,20 @@ namespace WinLeg.Lib
             return result;
         }
 
+        private static MemRegion ToMemRegion(MEMORY_BASIC_INFORMATION mbi, long baseAddr, long size)
+        {
+            return new MemRegion
+            {
+                A = baseAddr,
+                S = size,
+                B = mbi.AllocationBase.ToInt64(),
+                P = mbi.AllocationProtect,
+                T = mbi.State,
+                R = mbi.Protect,
+                X = mbi.Type
+            };
+        }
+
         private static byte[] ReadRegion(IntPtr handle, IntPtr baseAddress, long size)
         {
             var data = new List<byte>();
@@ -143,7 +171,7 @@ namespace WinLeg.Lib
             {
                 var toRead = (int)Math.Min(ChunkSize, size - offset);
                 IntPtr read;
-                if (!ReadProcessMemory(handle, new IntPtr(baseAddress.ToInt64() + offset), 
+                if (!ReadProcessMemory(handle, new IntPtr(baseAddress.ToInt64() + offset),
                         chunk, toRead, out read) || read.ToInt64() <= 0)
                 {
                     break;
@@ -173,16 +201,7 @@ namespace WinLeg.Lib
                 CapturedRegion oldRegion;
                 if (!previous.TryGetValue(pair.Key, out oldRegion))
                 {
-                    Add(new MemChange
-                    {
-                        K = MemChangeKind.Added, 
-                        S = step, 
-                        A = atMs, 
-                        R = pair.Value.Meta,
-                        O = null, 
-                        B = new MemChangeRange[0],
-                        M = ToHex(pair.Value.Data, 0, Math.Min(sampleBytes, pair.Value.Data.Length))
-                    });
+                    Add(ToMemChange(step, atMs, pair, sampleBytes));
                     continue;
                 }
                 var metaChanged = oldRegion.Meta.S != pair.Value.Meta.S
@@ -198,32 +217,14 @@ namespace WinLeg.Lib
                     {
                         changed += range.C;
                     }
-                    Add(new MemChange
-                    {
-                        K = metaChanged ? MemChangeKind.Meta : MemChangeKind.Changed, 
-                        S = step, 
-                        A = atMs,
-                        R = pair.Value.Meta, 
-                        O = oldRegion.Meta,
-                        B = ranges, 
-                        C = changed
-                    });
+                    Add(ToMemChange(metaChanged, step, atMs, pair, oldRegion, ranges, changed));
                 }
             }
             foreach (var pair in previous)
             {
                 if (!current.ContainsKey(pair.Key))
                 {
-                    Add(new MemChange
-                    {
-                        K = MemChangeKind.Removed,
-                        S = step,
-                        A = atMs,
-                        R = null,
-                        O = pair.Value.Meta,
-                        B = new MemChangeRange[0],
-                        W = ToHex(pair.Value.Data, 0, Math.Min(sampleBytes, pair.Value.Data.Length))
-                    });
+                    Add(ToMemChangeR(step, atMs, pair, sampleBytes));
                 }
             }
             return truncated;
@@ -237,6 +238,52 @@ namespace WinLeg.Lib
                 }
                 changes.Add(change);
             }
+        }
+
+        private static MemChange ToMemChangeR(int step, long atMs,
+            KeyValuePair<ulong, CapturedRegion> pair, int sampleBytes)
+        {
+            return new MemChange
+            {
+                K = MemChangeKind.Removed,
+                S = step,
+                A = atMs,
+                R = null,
+                O = pair.Value.Meta,
+                B = new MemChangeRange[0],
+                W = ToHex(pair.Value.Data, 0, Math.Min(sampleBytes, pair.Value.Data.Length))
+            };
+        }
+
+        private static MemChange ToMemChange(bool metaChanged, int step, long atMs,
+            KeyValuePair<ulong, CapturedRegion> pair, CapturedRegion oldRegion,
+            MemChangeRange[] ranges, long changed)
+        {
+            return new MemChange
+            {
+                K = metaChanged ? MemChangeKind.Meta : MemChangeKind.Changed,
+                S = step,
+                A = atMs,
+                R = pair.Value.Meta,
+                O = oldRegion.Meta,
+                B = ranges,
+                C = changed
+            };
+        }
+
+        private static MemChange ToMemChange(int step, long atMs, KeyValuePair<ulong, CapturedRegion> pair,
+            int sampleBytes)
+        {
+            return new MemChange
+            {
+                K = MemChangeKind.Added,
+                S = step,
+                A = atMs,
+                R = pair.Value.Meta,
+                O = null,
+                B = new MemChangeRange[0],
+                M = ToHex(pair.Value.Data, 0, Math.Min(sampleBytes, pair.Value.Data.Length))
+            };
         }
 
         private static MemChangeRange[] GetChangedRanges(byte[] oldData, byte[] newData, int sampleLen)
@@ -276,15 +323,7 @@ namespace WinLeg.Lib
                     }
                     var length = last - first + 1;
                     var sample = Math.Min(sampleLen, length);
-                    ranges.Add(new MemChangeRange
-                    {
-                        O = first,
-                        L = length,
-                        C = differing,
-                        D = ToHex(oldData, first, sample),
-                        N = ToHex(newData, first, sample),
-                        T = sample < length
-                    });
+                    ranges.Add(ToMemRange(first, length, differing, oldData, sample, newData));
                     block = blockEnd / BlockSize;
                 }
                 else
@@ -293,6 +332,20 @@ namespace WinLeg.Lib
                 }
             }
             return ranges.ToArray();
+        }
+
+        public static MemChangeRange ToMemRange(int first, long length,
+            long differing, byte[] oldData, int sample, byte[] newData)
+        {
+            return new MemChangeRange
+            {
+                O = first,
+                L = length,
+                C = differing,
+                D = ToHex(oldData, first, sample),
+                N = ToHex(newData, first, sample),
+                T = sample < length
+            };
         }
     }
 }
