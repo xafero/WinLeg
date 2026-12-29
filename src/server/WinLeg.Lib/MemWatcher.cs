@@ -33,8 +33,8 @@ namespace WinLeg.Lib
             var handle = OpenProc(pid);
             try
             {
-                var stopwatch = Stopwatch.StartNew();
                 var baseline = Capture(handle);
+                var stopwatch = Stopwatch.StartNew();
                 var previous = baseline;
                 var changes = new List<MemChange>();
                 var truncated = false;
@@ -136,7 +136,7 @@ namespace WinLeg.Lib
 
         private static byte[] ReadRegion(IntPtr handle, IntPtr baseAddress, long size)
         {
-            var data = new List<byte>();
+            var data = new byte[size];
             var offset = 0L;
             var chunk = new byte[ChunkSize];
             while (offset < size)
@@ -148,13 +148,14 @@ namespace WinLeg.Lib
                 {
                     break;
                 }
-                for (var i = 0; i < read.ToInt64(); i++)
-                {
-                    data.Add(chunk[i]);
-                }
+                Array.Copy(chunk, 0, data, offset, read.ToInt64());
                 offset += read.ToInt64();
             }
-            return data.ToArray();
+            if (offset < size)
+            {
+                Array.Resize(ref data, (int)offset);
+            }
+            return data;
         }
 
         private static bool Diff(Snapshot previous, Snapshot current, int step, long atMs,
