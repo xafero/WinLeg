@@ -209,7 +209,7 @@ namespace WinLegMCP.Agents
             }
             if (response.R == null)
             {
-                throw new WinLegAgentError(500, $"Empty result for method '{method}'.");
+                throw new WinLegAgentError(500, $"Empty result for method '{method}'!");
             }
             return JsonTool.Read<T>(JsonConvert.SerializeObject(response.R));
         }
@@ -240,19 +240,19 @@ namespace WinLegMCP.Agents
         {
             if (_writer == null || _reader == null)
             {
-                throw new InvalidOperationException("Not connected.");
+                throw new InvalidOperationException("Not connected!");
             }
             var text = JsonTool.Write(request) + TextTool.NewLine;
             await _writer.WriteAsync(new StringBuilder(text), token);
             var line = await _reader.ReadLineAsync(token);
             if (line == null)
             {
-                throw new IOException("Connection closed by the WinLeg agent.");
+                throw new IOException("Connection closed by the WinLeg agent!");
             }
             var response = JsonTool.Read<Response>(line);
             if (response.I != request.I)
             {
-                throw new IOException($"Response id {response.I} does not match request id {request.I}.");
+                throw new IOException($"Response id {response.I} does not match request id {request.I}!");
             }
             return response;
         }

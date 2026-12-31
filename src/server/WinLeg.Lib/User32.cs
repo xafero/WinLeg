@@ -144,5 +144,14 @@ namespace WinLeg.Lib
         internal const uint MOUSEEVENTF_RIGHTDOWN = 0x0008;
         internal const uint MOUSEEVENTF_RIGHTUP = 0x0010;
         internal const uint MOUSEEVENTF_WHEEL = 0x0800;
+
+        [DllImport("user32")]
+        internal static extern bool GetKeyboardState(byte[] state);
+
+        [DllImport("user32")]
+        internal static extern bool SetKeyboardState(byte[] state);
+
+        [DllImport("user32")]
+        internal static extern uint MapVirtualKey(uint code, uint mapType);
     }
 }

@@ -12,6 +12,9 @@ namespace WinLeg.Lib
         internal const uint PROCESS_QUERY_INFORMATION = 0x0400;
 
         [DllImport("kernel32", SetLastError = true)]
+        internal static extern uint GetCurrentThreadId();
+
+        [DllImport("kernel32", SetLastError = true)]
         internal static extern IntPtr OpenProcess(uint dwDesiredAccess,
             bool bInheritHandle, int dwProcessId);
 

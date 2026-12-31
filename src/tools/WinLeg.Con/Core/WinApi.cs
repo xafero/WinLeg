@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using Jurassic;
 using Jurassic.Library;
@@ -39,6 +40,13 @@ namespace WinLeg.Core
                 ["visible"] = x.V,
                 ["focus"] = x.F
             });
+        }
+
+        [JSFunction(Name = "sendHotkey")]
+        public void SendHotkey(int handle, string hotkey)
+        {
+            var hWnd = new IntPtr(handle);
+            HotKeys.Send(hWnd, Parsing.ParseKey(hotkey));
         }
 
         [JSFunction(Name = "sleep")]

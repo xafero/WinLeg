@@ -32,7 +32,7 @@ namespace WinLeg
                 var sevenZip = FindSevenZip();
                 if (sevenZip == null)
                 {
-                    Log("7z.exe not found, aborting update.");
+                    Log("7z.exe not found, aborting update!");
                     return;
                 }
 
@@ -54,7 +54,7 @@ namespace WinLeg
                     Log("7z exited with code " + process?.ExitCode);
                     if (process?.ExitCode != 0 || !File.Exists(exePath))
                     {
-                        Log("Extraction failed, not starting new version.");
+                        Log("Extraction failed, not starting new version!");
                         return;
                     }
                 }
