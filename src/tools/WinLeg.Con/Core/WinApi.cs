@@ -1,4 +1,3 @@
-using System;
 using System.Threading;
 using Jurassic;
 using Jurassic.Library;
@@ -22,8 +21,8 @@ namespace WinLeg.Core
             var processes = ProcTool.GetAllByName(name);
             return Engine.ToArray(processes, x => new D
             {
-                ["Id"] = x.Id,
-                ["Name"] = x.ProcessName,
+                ["id"] = x.Id,
+                ["name"] = x.ProcessName,
             });
         }
 
@@ -34,11 +33,11 @@ namespace WinLeg.Core
             var windows = Desktops.ListWindows(pid);
             return Engine.ToArray(windows, x => new D
             {
-                ["Handle"] = (int)x.H,
-                ["Title"] = x.T,
-                ["ClassName"] = x.C,
-                ["Visible"] = x.V,
-                ["Focused"] = x.F
+                ["handle"] = (int)x.H,
+                ["title"] = x.T,
+                ["class"] = x.C,
+                ["visible"] = x.V,
+                ["focus"] = x.F
             });
         }
 

@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Text;
 using Jurassic;
 using WinLeg.Lib;
 
@@ -26,12 +27,25 @@ namespace WinLeg.Core
         {
             try
             {
-                var source = new StringScriptSource(line, "line.js");
+                var source = new StringScriptSource(line, "adhoc.js");
                 engine.Execute(source);
             }
             catch (Exception ex)
             {
                 throw new InvalidOperationException(line, ex);
+            }
+        }
+
+        private static void TryExecute(ScriptEngine engine, string path, Encoding enc)
+        {
+            try
+            {
+                var source = new FileScriptSource(path, enc);
+                engine.Execute(source);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException(path, ex);
             }
         }
 
@@ -48,6 +62,14 @@ namespace WinLeg.Core
             var procLbl = Path.GetFileNameWithoutExtension(procName);
             var pid = process.Id;
             Console.WriteLine($"Found #{pid} '{procLbl}'...");
+
+            var sFile = o.RunFile?.Trim();
+            if (sFile != null)
+            {
+                var engine = CreateJsEngine(process);
+                var enc = Encoding.UTF8;
+                TryExecute(engine, sFile, enc);
+            }
 
             var line = o.RunLine?.Trim();
             if (line != null)

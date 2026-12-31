@@ -1,5 +1,10 @@
 {
   "profiles": {
+    "run-file": {
+      "commandName": "Executable",
+      "executablePath": "/usr/bin/wine",
+      "commandLineArgs": "bin/Debug/net40/WinLeg.exe --pname SimSH --file Demo\\test.js --once"
+    },
     "run-stdin": {
       "commandName": "Executable",
       "executablePath": "/usr/bin/wine",
