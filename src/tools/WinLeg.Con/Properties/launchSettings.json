@@ -3,7 +3,7 @@
     "run-file": {
       "commandName": "Executable",
       "executablePath": "/usr/bin/wine",
-      "commandLineArgs": "bin/Debug/net40/WinLeg.exe --pname SimSH --file Demo\\test.js --once"
+      "commandLineArgs": "bin/Debug/net40/WinLeg.exe --pname SimSH --file Demo\\test.js --stdin --once"
     },
     "run-stdin": {
       "commandName": "Executable",

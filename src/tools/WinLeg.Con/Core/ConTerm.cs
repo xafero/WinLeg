@@ -63,10 +63,12 @@ namespace WinLeg.Core
             var pid = process.Id;
             Console.WriteLine($"Found #{pid} '{procLbl}'...");
 
+            var lazyEngine = new Lazy<ScriptEngine>(() => CreateJsEngine(process));
+
             var sFile = o.RunFile?.Trim();
             if (sFile != null)
             {
-                var engine = CreateJsEngine(process);
+                var engine = lazyEngine.Value;
                 var enc = Encoding.UTF8;
                 TryExecute(engine, sFile, enc);
             }
@@ -74,13 +76,13 @@ namespace WinLeg.Core
             var line = o.RunLine?.Trim();
             if (line != null)
             {
-                var engine = CreateJsEngine(process);
+                var engine = lazyEngine.Value;
                 TryExecute(engine, line);
             }
 
             if (o.StdIn)
             {
-                var engine = CreateJsEngine(process);
+                var engine = lazyEngine.Value;
                 string sLine;
                 while ((sLine = Console.ReadLine()) != null)
                 {
