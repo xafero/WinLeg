@@ -15,7 +15,7 @@ win.listTopWindows(proc.Id)
         sim.stepAuto = function () {
             while (true) {
                 this.step();
-                win.sleep(100);
+                win.sleep(10);
             }
         }
     });

@@ -48,9 +48,7 @@ namespace WinLeg.Lib
                 if (alt) lParam |= 1u << 29;
 
                 PostMessage(hWnd, down, (IntPtr)(int)key, ToIntPtr(lParam));
-                PostMessage(hWnd, up, (IntPtr)(int)key, ToIntPtr(lParam | 0xC0000000));
-
-                Thread.Sleep(100);
+                PostMessage(hWnd, up, (IntPtr)(int)key, ToIntPtr(lParam | 0xC0000000));                
             }
             finally
             {
