@@ -12,4 +12,7 @@
     <Project Path="server/WinLeg.Net/WinLeg.Net.csproj" />
     <Project Path="server/WinLeg/WinLeg.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/WinLeg.Con/WinLeg.Con.csproj" />
+  </Folder>
 </Solution>

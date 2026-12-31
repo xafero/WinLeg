@@ -1,0 +1,14 @@
+{
+  "profiles": {
+    "run-stdin": {
+      "commandName": "Executable",
+      "executablePath": "/usr/bin/wine",
+      "commandLineArgs": "bin/Debug/net40/WinLeg.exe --pname SimSH --stdin --once"
+    },
+    "run-code": {
+      "commandName": "Executable",
+      "executablePath": "/usr/bin/wine",
+      "commandLineArgs": "bin/Debug/net40/WinLeg.exe --pname SimSH --run \"log(proc.ProcessName);\" --once"
+    }
+  }
+}

@@ -9,13 +9,15 @@ namespace WinLeg.Lib
 {
     public static class Desktops
     {
-        public static List<WindowInfo> ListWindows()
+        public static List<WindowInfo> ListWindows(int? processId = null)
         {
             var result = new List<WindowInfo>();
             var foreground = GetForegroundWindow();
             EnumWindows(delegate(IntPtr hWnd, IntPtr lParam)
             {
-                result.Add(CreateInfo(hWnd, foreground));
+                GetWindowThreadProcessId(hWnd, out var pid);
+                if (processId == null || pid == processId)
+                    result.Add(CreateInfo(hWnd, foreground));
                 return true;
             }, IntPtr.Zero);
             return result;

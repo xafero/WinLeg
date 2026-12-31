@@ -1,0 +1,78 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using Jurassic;
+using WinLeg.Lib;
+
+// ReSharper disable AccessToDisposedClosure
+
+namespace WinLeg.Core
+{
+    public static class ConTerm
+    {
+        private const StringComparison Ic = StringComparison.InvariantCultureIgnoreCase;
+
+        private static ScriptEngine CreateJsEngine(Process proc)
+        {
+            var engine = new ScriptEngine { EnableExposedClrTypes = true };
+            engine.SetGlobalValue("win", new WinApi(engine));
+            engine.SetGlobalValue("proc", proc);
+            engine.SetGlobalFunction("log", new Action<string>(Console.WriteLine));
+            engine.SetGlobalFunction("exit", new Action(Quit));
+            return engine;
+        }
+
+        private static void TryExecute(ScriptEngine engine, string line)
+        {
+            try
+            {
+                var source = new StringScriptSource(line, "line.js");
+                engine.Execute(source);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException(line, ex);
+            }
+        }
+
+        public static void RunAll(Options o)
+        {
+            var process = ProcTool.GetByName(o.PName) ?? ProcTool.GetById(o.Pid);
+            if (process == null)
+            {
+                Console.Error.WriteLine($"Process '{o.Pid}' ({o.PName}) not found!");
+                return;
+            }
+
+            var procName = process.ProcessName;
+            var procLbl = Path.GetFileNameWithoutExtension(procName);
+            var pid = process.Id;
+            Console.WriteLine($"Found #{pid} '{procLbl}'...");
+
+            var line = o.RunLine?.Trim();
+            if (line != null)
+            {
+                var engine = CreateJsEngine(process);
+                TryExecute(engine, line);
+            }
+
+            if (o.StdIn)
+            {
+                var engine = CreateJsEngine(process);
+                string sLine;
+                while ((sLine = Console.ReadLine()) != null)
+                {
+                    TryExecute(engine, sLine);
+                }
+            }
+
+            if (!o.Quit) Console.ReadLine();
+            Console.WriteLine("Done.");
+        }
+
+        public static void Quit()
+        {
+            Environment.Exit(0);
+        }
+    }
+}
